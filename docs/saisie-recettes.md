@@ -49,3 +49,20 @@ exemple à partir d'une photo de livre.
 - **Astuces et variantes** : une ou deux phrases sur ce qui fait la recette (la technique, un
   ingrédient clé), écrites avec ses propres mots, pas l'introduction du livre.
 - **Photo** : ajoutée par Corentin ou Marine depuis l'app.
+
+## Fiches Hello Fresh
+
+- Deux faces : le recto donne le titre, la photo et le temps (« En cuisine », « À table dans ») ;
+  le verso donne les ingrédients pour 2 personnes et les 4 à 6 étapes. Quand seul le verso est
+  fourni, déduire un titre court des ingrédients principaux (« Bœuf sauce Bercy, linguine et
+  carottes »).
+- **Parts** : 2. **Origine** : « Hello Fresh ».
+- **Ingrédients** : la liste du haut plus « À ajouter vous-même ». Garder les quantités de la fiche
+  quand elles n'ont pas d'équivalent en g ou mL (« 1 sachet », « 1 pot », « ½ cube », « 1 paquet ») ;
+  une quantité notée à la main sur la fiche (« 395 g ») remplace celle imprimée.
+- **Durées** : souvent absentes du verso ; les laisser vides plutôt que les inventer (Corentin et
+  Marine les complètent). Avec le recto : cuisson = temps au four ou de mijotage indiqué dans les
+  étapes, préparation = le reste du temps « À table dans ».
+- **Étapes** : les quantités « par personne » de la fiche restent écrites par personne dans le
+  texte (« 40 mL de bouillon par personne »). Les « CONSEIL » et « L'ASTUCE DU CHEF » vont dans
+  « Astuces et variantes », reformulés.
