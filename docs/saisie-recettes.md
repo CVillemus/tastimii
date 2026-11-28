@@ -38,10 +38,12 @@ exemple à partir d'une photo de livre.
 
 ## Infos de la recette
 
-- **Durée** : préparation + cuisson additionnées (10 min + 15 min = 25 min).
+- **Durées** (depuis le script 012) : deux champs séparés, **préparation** (`preparation_minutes`) et **cuisson** (`cooking_minutes`), comme dans les livres (« Préparation 10 min, cuisson 15 min »). Au moins une des deux est obligatoire ; sans cuisson, laisser la cuisson vide.
 - **Parts** : celles du livre.
-- **Tags** : les tags existants les plus proches (« Express » → Rapide, « Familial » →
-  Réconfortant). Ne pas créer de tag sans demander.
+- **Tags** : par catégorie, parmi les tags existants : un ou plusieurs types de plat (Pâtes,
+  Gratin, Soupe…), au plus une saison (Été ou Hiver ; aucune = toute l'année), des envies
+  (Réconfortant, Végétarien, Pour recevoir…). Les tags du livre se traduisent : « Familial » →
+  Réconfortant, « Végétarien » → Végétarien. Ne pas créer de tag sans demander.
 - **Origine** : `Livre <titre> p. <page>` (par exemple « Livre Daily-cieux p. 128 »), ou le lien
   web.
 - **Astuces et variantes** : une ou deux phrases sur ce qui fait la recette (la technique, un
