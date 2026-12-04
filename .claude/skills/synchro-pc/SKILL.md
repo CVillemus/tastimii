@@ -90,6 +90,12 @@ Rien d'autre : pas de migration Supabase, pas de nouvelle variable, pas d'outil 
       existe déjà).
 - [ ] Pour créer une recette depuis une photo de livre : suivre `docs/saisie-recettes.md`.
 
+### Depuis le même PC, le 04/12/2026 : deux nouvelles skills
+
+- [ ] `git pull`. Deux skills du projet : `ajouter-recettes` (photos de recettes → script
+      `.claude/skills/ajouter-recettes/creer-recettes.mjs`) et `developper-tastimii` (déroulé d'une
+      fonctionnalité et pièges connus). Rien à installer.
+
 ### À faire un jour (sur n'importe quel PC, pas urgent)
 
 - [ ] Dans `.github/workflows/deploy-github-pages.yml`, mettre à jour `actions/upload-pages-artifact`
