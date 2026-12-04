@@ -34,6 +34,10 @@ données) : pas de code à modifier, pas de commit, pas de déploiement.
    Node est dans `C:\Program Files\nodejs` sur ce PC : dans Git Bash, préfixer
    `export PATH="/c/Program Files/nodejs:$PATH"`. Relancer après une correction ne crée pas de
    doublon (les titres existants sont sautés).
+   Depuis le script 014, la base demande d'être connecté : le script lit le compte dans les
+   variables `TASTIMII_EMAIL` et `TASTIMII_PASSWORD`. Ne jamais les taper ni demander le mot de
+   passe dans le chat : Corentin ou Marine les renseignent eux-mêmes (variables d'environnement
+   Windows, ou `$env:TASTIMII_EMAIL = '…'` dans leur terminal). Sans elles : erreur 401/403.
 7. **Vérifier en ligne** une ou deux recettes : `https://cvillemus.github.io/tastimii/recettes/<id>`
    (le statut HTTP 404 est normal sur GitHub Pages ; lire la page avec `get_page_text` après ~4 s).
 8. **Rendre compte** : un tableau (titre, parts, durées, tags), les ingrédients créés, et tout ce
@@ -43,7 +47,7 @@ données) : pas de code à modifier, pas de commit, pas de déploiement.
 ## Corriger une recette existante
 
 Lire la recette (`recipe?id=eq.<id>&select=*`), puis `PATCH` uniquement les colonnes concernées
-avec la clé publique (même en-têtes que le script). Ne jamais supprimer une recette, un ingrédient
+avec le jeton du compte connecté (même connexion et mêmes en-têtes que le script). Ne jamais supprimer une recette, un ingrédient
 ou un tag réels : c'est à Corentin ou Marine de le faire dans l'app.
 
 ## Quand Corentin ou Marine corrigent une recette dans l'app

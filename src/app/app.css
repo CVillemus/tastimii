@@ -158,3 +158,31 @@
     border-bottom-color: var(--color-accent);
   }
 }
+
+/* « Se déconnecter » : discret, en haut à droite de l'en-tête (mobile et desktop). */
+.app-header__inner {
+  position: relative;
+}
+
+.sign-out-button {
+  margin-left: auto;
+  padding: 0.25rem 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: var(--font-size-small);
+  color: var(--color-ink-muted);
+  cursor: pointer;
+}
+
+.sign-out-button:hover {
+  color: var(--color-accent);
+}
+
+@media (min-width: 48rem) {
+  .sign-out-button {
+    position: absolute;
+    top: 1rem;
+    right: var(--page-gutter);
+  }
+}

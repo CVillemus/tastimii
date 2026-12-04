@@ -13,6 +13,18 @@ même commit.
 
 Rien pour l'instant.
 
+## 04/12/2026
+
+### Ajouts
+
+- **Connexion** : l'app demande maintenant une adresse e-mail et un mot de passe. Un seul compte pour l'instant, partagé par Corentin et Marine ; on reste connecté d'une visite à l'autre sur chaque appareil. Une page demandée avant la connexion (un lien vers une recette, par exemple) s'ouvre juste après.
+- **Se déconnecter** : un petit lien en haut à droite de l'en-tête.
+
+### Base de données
+
+- Script `013_authentification_et_profils.sql` : ouvre les données au compte connecté et prépare les profils (plusieurs comptes plus tard). À lancer avant la mise en ligne.
+- Script `014_retrait_acces_anonyme.sql` : ferme les données à qui n'est pas connecté. À lancer après la mise en ligne, une fois le compte créé et la connexion testée.
+
 ## 17/11/2026
 
 ### Raffinements

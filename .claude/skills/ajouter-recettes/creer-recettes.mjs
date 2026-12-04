@@ -24,9 +24,27 @@ const environmentPath = new URL('../../../src/environments/environment.ts', impo
 const environment = readFileSync(environmentPath, 'utf8');
 const url = environment.match(/supabaseUrl:\s*'([^']+)'/)[1];
 const key = environment.match(/supabasePublishableKey:\s*'([^']+)'/)[1];
+// Depuis le script 014, il faut être connecté : le compte est lu dans les variables
+// d'environnement TASTIMII_EMAIL et TASTIMII_PASSWORD, que Corentin ou Marine renseignent
+// eux-mêmes dans leur terminal (ne jamais écrire le mot de passe dans un fichier ou dans le chat).
+let accessToken = key;
+if (process.env.TASTIMII_EMAIL && process.env.TASTIMII_PASSWORD) {
+  const signInResponse = await fetch(`${url}/auth/v1/token?grant_type=password`, {
+    method: 'POST',
+    headers: { apikey: key, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      email: process.env.TASTIMII_EMAIL,
+      password: process.env.TASTIMII_PASSWORD,
+    }),
+  });
+  if (!signInResponse.ok) {
+    throw new Error(`Connexion refusée (${signInResponse.status}) : vérifier TASTIMII_EMAIL et TASTIMII_PASSWORD`);
+  }
+  accessToken = (await signInResponse.json()).access_token;
+}
 const headers = {
   apikey: key,
-  Authorization: `Bearer ${key}`,
+  Authorization: `Bearer ${accessToken}`,
   'Content-Type': 'application/json',
   Prefer: 'return=representation',
 };

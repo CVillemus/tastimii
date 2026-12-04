@@ -32,8 +32,13 @@ ne pas les répéter ici, les appliquer.
    - c'est Corentin ou Marine qui le lancent (Supabase → SQL Editor → Run) ;
    - le code lit les nouvelles colonnes avec une valeur de repli (`row.colonne ?? ''`,
      `=== true`), pour ne pas casser avant la migration ;
-   - après la migration, **vérifier** en lisant la base (requête REST avec la clé publique de
-     `src/environments/environment.ts`) avant de pousser.
+   - après la migration, **vérifier** en lisant la base avant de pousser. Depuis le script 014,
+     la clé publique seule ne lit plus rien : il faut le jeton du compte (connexion comme dans
+     `creer-recettes.mjs`, avec `TASTIMII_EMAIL` / `TASTIMII_PASSWORD` renseignés par
+     Corentin ou Marine), ou leur demander de vérifier dans Supabase ;
+   - toute nouvelle table : RLS activée et politique pour `authenticated` (pas pour `anon`) ;
+   - en local aussi l'app demande de se connecter : c'est Corentin ou Marine qui saisissent le
+     mot de passe dans le navigateur (ne jamais le taper soi-même).
 4. Coder en suivant `CLAUDE.md` ; la logique pure va dans des fonctions testées (`*.spec.ts`).
 5. Vérifier :
    - `npx prettier --write "src/**/*.{ts,html,css}"`, `npm run test:ci`,

@@ -35,6 +35,15 @@ le PC d'origine et le commit concerné, puis committer et pousser.
 
 ## Actions en attente
 
+### Depuis le PC Windows où le projet est dans `C:\Users\marin\Documents\Tastimii`, le 04/12/2026 : connexion obligatoire
+
+À faire sur l'autre PC :
+
+- [ ] `git pull`. Pas de nouvelle dépendance : pas besoin de `npm ci`.
+- [ ] Les scripts Supabase 013 et 014 sont lancés depuis le PC de Marine : ne pas les relancer.
+- [ ] Pour ajouter des recettes avec la skill `ajouter-recettes`, renseigner sur ce PC les variables
+      d'environnement `TASTIMII_EMAIL` et `TASTIMII_PASSWORD` (le compte de l'app).
+
 ### Depuis le PC Windows où le projet est dans `C:\Users\marin\Documents\Tastimii`, le 11/11/2026, commit `36a0bb8`
 
 À faire sur l'autre PC :

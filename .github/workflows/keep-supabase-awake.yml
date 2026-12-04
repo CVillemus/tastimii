@@ -16,10 +16,12 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Lire une recette
+      # Après le script 014, l'anonyme ne lit plus les tables : on appelle la petite fonction
+      # keep_awake (script 013), seule chose qui lui reste ouverte.
+      - name: Appeler la base
         run: |
           supabase_url=$(grep -oP "supabaseUrl: '\K[^']+" src/environments/environment.ts)
           supabase_key=$(grep -oP "supabasePublishableKey: '\K[^']+" src/environments/environment.ts)
           curl --fail --silent --show-error \
-            "$supabase_url/rest/v1/recipe?select=id&limit=1" \
-            -H "apikey: $supabase_key" > /dev/null
+            -X POST "$supabase_url/rest/v1/rpc/keep_awake" \
+            -H "apikey: $supabase_key" -H "Content-Type: application/json" -d '{}' > /dev/null

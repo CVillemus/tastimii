@@ -1,0 +1,54 @@
+<div class="page sign-in">
+  <section class="sign-in__card card" aria-labelledby="sign-in-title">
+    <p class="surtitle">Notre carnet de recettes</p>
+    <h1 id="sign-in-title" class="sign-in__title">Connexion</h1>
+
+    <form class="sign-in__form" novalidate (submit)="submitSignInForm($event)">
+      <div>
+        <label for="sign-in-email">Adresse e-mail</label>
+        <input
+          id="sign-in-email"
+          type="email"
+          autocomplete="username"
+          inputmode="email"
+          [formField]="signInForm.email"
+        />
+        @if (signInForm.email().touched()) {
+          @for (emailError of signInForm.email().errors(); track emailError.kind) {
+            <p class="field-error">{{ emailError.message }}</p>
+          }
+        }
+      </div>
+      <div>
+        <label for="sign-in-password">Mot de passe</label>
+        <input
+          id="sign-in-password"
+          type="password"
+          autocomplete="current-password"
+          [formField]="signInForm.password"
+        />
+        @if (signInForm.password().touched()) {
+          @for (passwordError of signInForm.password().errors(); track passwordError.kind) {
+            <p class="field-error">{{ passwordError.message }}</p>
+          }
+        }
+      </div>
+
+      @if (errorMessage() !== null) {
+        <p class="error-message" role="alert">{{ errorMessage() }}</p>
+      }
+
+      <button
+        class="button button--primary sign-in__submit"
+        type="submit"
+        [disabled]="signInForm().submitting()"
+      >
+        @if (signInForm().submitting()) {
+          Connexion…
+        } @else {
+          Se connecter
+        }
+      </button>
+    </form>
+  </section>
+</div>

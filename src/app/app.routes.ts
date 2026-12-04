@@ -1,7 +1,8 @@
 import { Routes } from '@angular/router';
+import { signedInGuard, signedOutGuard } from './core/auth/auth-guards';
 import { kitchenNotEmptyGuard } from './core/kitchen/kitchen-not-empty-guard';
 
-export const routes: Routes = [
+const signedInRoutes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'recettes' },
   {
     path: 'recettes',
@@ -59,4 +60,19 @@ export const routes: Routes = [
       ),
   },
   { path: '**', redirectTo: 'recettes' },
+];
+
+/**
+ * La page de connexion est la seule accessible sans compte ; toutes les autres passent par
+ * `signedInGuard` (retour sur la page demandée après la connexion).
+ */
+export const routes: Routes = [
+  {
+    path: 'connexion',
+    title: 'Connexion · Tastimii',
+    canActivate: [signedOutGuard],
+    loadComponent: () =>
+      import('./features/auth/sign-in-page/sign-in-page').then((module) => module.SignInPage),
+  },
+  { path: '', canActivateChild: [signedInGuard], children: signedInRoutes },
 ];

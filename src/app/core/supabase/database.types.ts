@@ -102,9 +102,23 @@ export type ShoppingListCheckedLineRow = {
   checked_at: string;
 };
 
+/** Profil d'un compte Supabase Auth (script 013) : nom affiché et rôle (owner, member). */
+export type ProfileRow = {
+  id: string;
+  display_name: string;
+  role: string;
+  created_at: string;
+};
+
 export type Database = {
   public: {
     Tables: {
+      profile: {
+        Row: ProfileRow;
+        Insert: Pick<ProfileRow, 'id'> & Partial<ProfileRow>;
+        Update: Partial<ProfileRow>;
+        Relationships: [];
+      };
       ingredient_family: {
         Row: IngredientFamilyRow;
         Insert: Pick<IngredientFamilyRow, 'name'> & Partial<IngredientFamilyRow>;
