@@ -103,7 +103,8 @@ type RecipePhotoChoice =
  * en trois étapes : infos, ingrédients, préparation (`?etape=2` dans l'adresse).
  * - En création, on avance dans l'ordre : « Suivant » vérifie l'étape avant de passer à la
  *   suivante, et un brouillon est gardé sur l'appareil jusqu'à l'enregistrement.
- * - En modification, les étapes s'ouvrent librement et « Enregistrer » est sur chaque étape.
+ * - En modification, les onglets s'ouvrent librement (rien n'est perdu en changeant d'onglet) et
+ *   un seul « Enregistrer », toujours visible, enregistre tout puis revient sur la fiche.
  */
 @Component({
   selector: 'app-recipe-form-page',
@@ -379,15 +380,12 @@ export class RecipeFormPage {
     return this.isEditingExistingRecipe() || stepNumber <= this.firstIncompleteStep();
   }
 
-  /** « Suivant » : montre ce qui manque, ou passe à l'étape suivante si tout est bon. */
-  protected goToNextStep(): void {
+  /** « Suivant » (création) : montre ce qui manque, ou passe à l'étape suivante si tout est bon. */
+  private goToNextStep(): void {
     const currentStep: RecipeFormStepNumber = this.currentStep();
     this.attemptedStepState.set(currentStep);
     this.markStepFieldsAsTouched(currentStep);
-    const canLeaveStep: boolean = this.isEditingExistingRecipe()
-      ? !this.hasInvalidFieldOnStep(currentStep)
-      : this.completedSteps().has(currentStep);
-    if (!canLeaveStep) {
+    if (!this.completedSteps().has(currentStep)) {
       this.focusFirstProblem(currentStep);
     } else if (currentStep < LAST_RECIPE_FORM_STEP) {
       this.goToStep((currentStep + 1) as RecipeFormStepNumber);
@@ -395,7 +393,7 @@ export class RecipeFormPage {
   }
 
   /**
-   * Après un « Suivant » ou un « Enregistrer » refusé : le curseur va sur le premier champ à
+   * Après un « Suivant » (création) ou un « Enregistrer » refusé : le curseur va sur le premier champ à
    * corriger (et l'écran défile jusqu'à lui), une fois les messages d'erreur affichés.
    * - un champ en erreur (titre, quantité, type d'un nouvel ingrédient…) : ce champ ;
    * - aucun ingrédient : le nom du premier ingrédient ;
@@ -442,17 +440,6 @@ export class RecipeFormPage {
       );
     }
     return formElement?.querySelector<HTMLElement>('#recipe-title');
-  }
-
-  /**
-   * En modification, « Suivant » est un simple bouton. En création, c'est le bouton d'envoi du
-   * formulaire (traité par `submitRecipeForm`) : rien à faire ici, et surtout ne rien renvoyer
-   * (renvoyer `false` annulerait l'envoi).
-   */
-  protected onNextButtonClick(): void {
-    if (this.isEditingExistingRecipe()) {
-      this.goToNextStep();
-    }
   }
 
   protected goToPreviousStep(): void {
@@ -521,15 +508,16 @@ export class RecipeFormPage {
   }
 
   private describeStepProblem(stepNumber: RecipeFormStepNumber): string {
+    const goal: string = this.isEditingExistingRecipe() ? 'enregistrer' : 'continuer';
     if (stepNumber === 1) {
       return this.recipeForm.title().valid()
         ? 'Indiquez une durée (préparation ou cuisson) et vérifiez le nombre de parts.'
-        : 'Donnez un titre à la recette pour continuer.';
+        : `Donnez un titre à la recette pour ${goal}.`;
     }
     if (stepNumber === 2) {
       return hasNamedIngredientLine(this.recipeFormModel().ingredientLines)
         ? 'Choisissez un type pour chaque nouvel ingrédient, et vérifiez les quantités.'
-        : 'Ajoutez au moins un ingrédient pour continuer.';
+        : `Ajoutez au moins un ingrédient pour ${goal}.`;
     }
     return 'Écrivez au moins une étape pour enregistrer la recette.';
   }
@@ -734,6 +722,7 @@ export class RecipeFormPage {
       this.focusFirstProblem(LAST_RECIPE_FORM_STEP);
       return;
     }
+    let isRecipeSaved: boolean = false;
     await submit(this.recipeForm, async () => {
       this.saveErrorMessageState.set(null);
       try {
@@ -741,6 +730,7 @@ export class RecipeFormPage {
         if (isCreatingRecipe) {
           this.forgetDraft();
         }
+        isRecipeSaved = true;
         await this.router.navigate(['/recettes', savedRecipeId]);
       } catch {
         this.saveErrorMessageState.set(
@@ -750,7 +740,8 @@ export class RecipeFormPage {
       return undefined;
     });
     // Champ invalide sur une autre étape (modification) : on ouvre cette étape pour le montrer.
-    if (this.recipeForm().invalid()) {
+    // Une fois la recette enregistrée, la page est déjà fermée : plus rien à montrer.
+    if (!isRecipeSaved && this.recipeForm().invalid()) {
       const invalidStep: RecipeFormStepNumber = this.findFirstStepWithInvalidField();
       this.attemptedStepState.set(invalidStep);
       if (invalidStep !== this.currentStep()) {

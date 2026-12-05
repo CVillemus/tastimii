@@ -170,6 +170,56 @@
   margin: 0;
 }
 
+/*
+ * ---- Modification : un seul « Enregistrer », toujours visible ----
+ * Mobile : collé en bas, à droite du bouton rond « Annuler », à la même hauteur que lui.
+ * Desktop : petite carte collée en bas de l'écran, avec un rappel de ce qui est enregistré.
+ */
+.form-save-bar {
+  position: sticky;
+  bottom: calc(var(--bottom-navigation-space) + 1rem);
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  margin-left: 4.5rem;
+}
+
+.form-save-bar__hint {
+  display: none;
+  margin: 0;
+  font-size: var(--font-size-small);
+  color: var(--color-ink-muted);
+}
+
+.form-save-bar__button {
+  flex: 1;
+  min-height: 3.5rem;
+  box-shadow: 0 0.25rem 0.75rem var(--color-shadow);
+}
+
+@media (min-width: 48rem) {
+  .form-save-bar {
+    bottom: 1rem;
+    gap: 1rem;
+    margin-left: 0;
+    padding: 0.75rem 0.75rem 0.75rem 1.25rem;
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    box-shadow: 0 0.25rem 0.75rem var(--color-shadow-soft);
+  }
+
+  .form-save-bar__hint {
+    display: block;
+  }
+
+  .form-save-bar__button {
+    flex: none;
+    min-height: 0;
+    margin-left: auto;
+    box-shadow: none;
+  }
+}
+
 .recipe-photo-field {
   display: grid;
   gap: 0.5rem;

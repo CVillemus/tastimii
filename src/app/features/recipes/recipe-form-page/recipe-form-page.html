@@ -36,8 +36,11 @@
     </div>
   } @else {
     <form class="recipe-form loaded-content" novalidate (submit)="submitRecipeForm($event)">
-      <!-- Les trois étapes : on voit où on en est ; en création, on avance dans l'ordre. -->
-      <ol class="form-stepper" aria-label="Étapes de la recette">
+      <!--
+        Les trois onglets : on voit où on en est. En création, on avance dans l'ordre ;
+        en modification, on les ouvre librement.
+      -->
+      <ol class="form-stepper" aria-label="Parties de la recette">
         @for (formStep of recipeFormSteps; track formStep.stepNumber) {
           @let isCurrentStep = formStep.stepNumber === currentStep();
           @let isCompletedStep = completedSteps().has(formStep.stepNumber);
@@ -370,40 +373,54 @@
         <p class="error-message" role="alert">{{ saveErrorMessage() }}</p>
       }
 
-      <!-- À la fin de l'étape, dans le flux de la page (pas de barre fixe). -->
-      <div class="form-step-nav">
-        @if (currentStep() > firstStep) {
-          <button class="button button--quiet" type="button" (click)="goToPreviousStep()">
-            ← Précédent
+      @if (isEditingExistingRecipe()) {
+        <!--
+          Modification : on passe d'un onglet à l'autre librement (rien n'est perdu), et un seul
+          bouton, toujours visible en bas de l'écran, enregistre les trois onglets d'un coup puis
+          revient sur la fiche.
+        -->
+        <div class="form-save-bar">
+          <p class="form-save-bar__hint">Infos, ingrédients et préparation, en une fois</p>
+          <button
+            class="button button--primary form-save-bar__button"
+            type="submit"
+            [disabled]="recipeForm().submitting()"
+          >
+            @if (recipeForm().submitting()) {
+              Enregistrement…
+            } @else {
+              Enregistrer
+            }
           </button>
-        }
-        <div class="form-step-nav__end">
-          @if (currentStep() < lastStep) {
-            <!-- En création, « Suivant » est le bouton d'envoi : Entrée dans un champ avance aussi. -->
-            <button
-              class="button"
-              [class.button--primary]="!isEditingExistingRecipe()"
-              [type]="isEditingExistingRecipe() ? 'button' : 'submit'"
-              (click)="onNextButtonClick()"
-            >
-              Suivant →
-            </button>
-          }
-          @if (isEditingExistingRecipe() || currentStep() === lastStep) {
-            <button
-              class="button button--primary"
-              type="submit"
-              [disabled]="recipeForm().submitting()"
-            >
-              @if (recipeForm().submitting()) {
-                Enregistrement…
-              } @else {
-                Enregistrer la recette
-              }
-            </button>
-          }
         </div>
-      </div>
+      } @else {
+        <!-- Création : à la fin de l'étape, dans le flux de la page (pas de barre fixe). -->
+        <div class="form-step-nav">
+          @if (currentStep() > firstStep) {
+            <button class="button button--quiet" type="button" (click)="goToPreviousStep()">
+              ← Précédent
+            </button>
+          }
+          <div class="form-step-nav__end">
+            @if (currentStep() < lastStep) {
+              <!-- « Suivant » est le bouton d'envoi : Entrée dans un champ avance aussi. -->
+              <button class="button button--primary" type="submit">Suivant →</button>
+            } @else {
+              <button
+                class="button button--primary"
+                type="submit"
+                [disabled]="recipeForm().submitting()"
+              >
+                @if (recipeForm().submitting()) {
+                  Enregistrement…
+                } @else {
+                  Enregistrer la recette
+                }
+              </button>
+            }
+          </div>
+        </div>
+      }
 
       <!-- Suppression : seulement en modification, après confirmation dans une fenêtre. -->
       @if (isEditingExistingRecipe()) {

@@ -13,6 +13,12 @@ même commit.
 
 Rien pour l'instant.
 
+## 05/12/2026
+
+### Changements
+
+- **Modifier une recette, plus simple** : on garde les trois onglets Infos, Ingrédients et Préparation pour passer de l'un à l'autre (rien n'est perdu en changeant d'onglet), mais plus de bouton « Suivant » ni « Précédent ». Un seul bouton « Enregistrer », toujours visible en bas de l'écran, enregistre les trois onglets d'un coup et revient sur la fiche de la recette. S'il manque quelque chose, l'onglet concerné s'ouvre sur le champ à corriger. Pour une nouvelle recette, rien ne change : on avance étape par étape avec « Suivant ».
+
 ## 04/12/2026
 
 ### Ajouts
