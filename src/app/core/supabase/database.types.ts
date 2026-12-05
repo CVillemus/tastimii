@@ -114,6 +114,29 @@ export type ShoppingExtraItemRow = {
   added_at: string;
 };
 
+/** Historique : une ligne à chaque « Courses faites » (script 016). */
+export type ShoppingTripRow = {
+  id: string;
+  finished_at: string;
+};
+
+/** Historique : une recette au menu lors d'un « Courses faites » (script 016). */
+export type ShoppingTripRecipeRow = {
+  id: string;
+  shopping_trip_id: string;
+  recipe_id: string;
+  servings: number;
+};
+
+/** Historique : un article hors recettes coché lors d'un « Courses faites » (script 016). */
+export type ShoppingTripExtraItemRow = {
+  id: string;
+  shopping_trip_id: string;
+  /** `null` si l'article a été supprimé depuis ; le nom reste. */
+  extra_item_id: string | null;
+  name: string;
+};
+
 /** Profil d'un compte Supabase Auth (script 013) : nom affiché et rôle (owner, member). */
 export type ProfileRow = {
   id: string;
@@ -197,6 +220,26 @@ export type Database = {
         Row: ShoppingExtraItemRow;
         Insert: Pick<ShoppingExtraItemRow, 'name'> & Partial<ShoppingExtraItemRow>;
         Update: Partial<ShoppingExtraItemRow>;
+        Relationships: [];
+      };
+      shopping_trip: {
+        Row: ShoppingTripRow;
+        Insert: Partial<ShoppingTripRow>;
+        Update: Partial<ShoppingTripRow>;
+        Relationships: [];
+      };
+      shopping_trip_recipe: {
+        Row: ShoppingTripRecipeRow;
+        Insert: Pick<ShoppingTripRecipeRow, 'shopping_trip_id' | 'recipe_id' | 'servings'> &
+          Partial<ShoppingTripRecipeRow>;
+        Update: Partial<ShoppingTripRecipeRow>;
+        Relationships: [];
+      };
+      shopping_trip_extra_item: {
+        Row: ShoppingTripExtraItemRow;
+        Insert: Pick<ShoppingTripExtraItemRow, 'shopping_trip_id' | 'name'> &
+          Partial<ShoppingTripExtraItemRow>;
+        Update: Partial<ShoppingTripExtraItemRow>;
         Relationships: [];
       };
     };

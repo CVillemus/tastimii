@@ -87,6 +87,10 @@
   color: var(--color-accent);
 }
 
+.main-navigation__label--desktop {
+  display: none;
+}
+
 /* Onglet Cuisine quand la cuisine est vide : grisé, pas cliquable. */
 .main-navigation__tab--disabled {
   color: var(--color-ink);
@@ -146,6 +150,14 @@
 
   .main-navigation__tab:hover:not(.main-navigation__tab--disabled) {
     color: var(--color-accent);
+  }
+
+  .main-navigation__label--mobile {
+    display: none;
+  }
+
+  .main-navigation__label--desktop {
+    display: inline;
   }
 
   /* Pas d'icônes sur desktop : les mots suffisent. */

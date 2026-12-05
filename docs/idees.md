@@ -100,6 +100,10 @@ Dernière mise à jour : 05/12/2026.
 - [ ] **Menu de la semaine** : placer les recettes sur les jours, ce qui remplit la liste de courses.
 - [ ] **Ordre des rayons selon ton magasin** : ranger la liste dans l'ordre où tu traverses le
       magasin (glisser-déposer des types).
+- [ ] **Récap de l'année en plein écran** (comme Spotify Wrapped) : en décembre, une suite de
+      cartes à faire défiler au doigt avec les chiffres du tableau de bord, à partager.
+- [ ] **Qui a cuisiné ?** : avec un compte chacun (ou un choix « c'est moi » sur l'appareil), le
+      tableau de bord pourrait dire qui cuisine quoi.
 - [ ] **Importer une recette depuis un lien** (site de cuisine) : pré-remplir le formulaire.
       Plus complexe (lecture de la page, voire IA).
 
@@ -109,6 +113,9 @@ Dernière mise à jour : 05/12/2026.
 
 ### 05/12/2026
 
+- [x] **Tableau de bord** façon « Spotify Wrapped » : podium, records, rythme, goûts, carnet,
+      courses et recettes oubliées, pour le mois, l'année ou depuis toujours. Les « Cuisinée » des
+      tests sont remis à zéro, et chaque « Courses faites » est désormais gardé dans un historique.
 - [x] **Autre chose à acheter** : café, lait, liquide vaisselle… ajoutés à la liste de courses sans
       recette, rangés dans un rayon (nouveaux rayons Boissons, Entretien, Hygiène), reproposés la
       fois suivante avec leur rayon.

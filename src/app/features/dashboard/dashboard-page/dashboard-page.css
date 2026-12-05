@@ -1,0 +1,572 @@
+/* ---- La une : surtitre, grand titre, choix de la période ---- */
+
+.dashboard-header {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  margin-bottom: var(--block-gap);
+  text-align: center;
+}
+
+.dashboard-header__kicker {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.dashboard-header__title {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: var(--font-size-page-title);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.period-choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.375rem;
+  margin-top: 0.25rem;
+}
+
+/* ---- Les grands chiffres ---- */
+
+.headline-figures {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.headline-figure {
+  display: grid;
+  justify-items: center;
+  gap: 0.125rem;
+  padding: 0.875rem 0.5rem;
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: 0 1px 3px var(--color-shadow-soft);
+  text-align: center;
+  animation: pop-in 0.4s ease-out;
+}
+
+.headline-figure__value {
+  font-size: 2.25rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--color-accent);
+}
+
+.headline-figure__label {
+  font-size: var(--font-size-small);
+  color: var(--color-ink-muted);
+}
+
+/* ---- Les cartes ---- */
+
+.dashboard-grid {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.dashboard-card {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+  padding: 1rem;
+  min-width: 0;
+}
+
+/* Numéro de rubrique en grand Fraunces italique, comme les numéros d'étapes. */
+.dashboard-card__number {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.875rem;
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 2.5rem;
+  font-style: italic;
+  font-weight: 300;
+  line-height: 1;
+  color: var(--color-accent-soft-hover);
+}
+
+.dashboard-card__title {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.dashboard-card__hint {
+  margin: 0;
+  font-size: var(--font-size-small);
+  color: var(--color-ink-muted);
+}
+
+/* Les petites phrases personnalisées, comme une citation de magazine. */
+.dashboard-sentence {
+  margin: 0;
+  font-family: var(--font-title);
+  font-style: italic;
+  font-size: 1.0625rem;
+  line-height: 1.35;
+  color: var(--color-accent-strong);
+}
+
+.dashboard-empty {
+  margin: 0;
+  color: var(--color-ink-muted);
+}
+
+.dashboard-card a {
+  color: inherit;
+  text-decoration-color: var(--color-border);
+  text-underline-offset: 0.2em;
+}
+
+.dashboard-card a:hover {
+  color: var(--color-accent);
+}
+
+/* ---- 1. Le podium ---- */
+
+.podium {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: 0.5rem;
+}
+
+.podium-step {
+  display: grid;
+  gap: 0.375rem;
+  text-align: center;
+  animation: pop-in 0.45s ease-out backwards;
+}
+
+.podium-step--place-1 {
+  animation-delay: 0.15s;
+}
+
+.podium-step--place-3 {
+  animation-delay: 0.3s;
+}
+
+.podium-step__recipe {
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  text-decoration: none;
+}
+
+.podium-step__photo {
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 50%;
+}
+
+.podium-step--place-1 .podium-step__photo {
+  width: 4.25rem;
+  height: 4.25rem;
+}
+
+.podium-step__title {
+  font-size: var(--font-size-small);
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.podium-step__count {
+  font-size: var(--font-size-small);
+  color: var(--color-ink-muted);
+}
+
+.podium-step__block {
+  display: grid;
+  place-items: start center;
+  padding-top: 0.25rem;
+  border-radius: var(--radius-small) var(--radius-small) 0 0;
+  background: var(--color-surface-sunken);
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--color-ink-muted);
+}
+
+.podium-step--place-1 .podium-step__block {
+  height: 4.5rem;
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font-size: 1.875rem;
+}
+
+.podium-step--place-2 .podium-step__block {
+  height: 3.25rem;
+}
+
+.podium-step--place-3 .podium-step__block {
+  height: 2.25rem;
+}
+
+.ranking-list {
+  margin: 0;
+  padding-left: 1.5rem;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.ranking-list li::marker {
+  font-family: var(--font-title);
+  color: var(--color-ink-muted);
+}
+
+.ranking-list__count {
+  margin-left: 0.375rem;
+  color: var(--color-ink-muted);
+}
+
+/* ---- 2. Les records ---- */
+
+.record-list {
+  margin: 0;
+  display: grid;
+  gap: 0.625rem;
+}
+
+.record {
+  display: grid;
+  gap: 0.125rem;
+}
+
+.record__label {
+  font-size: var(--font-size-small);
+  color: var(--color-ink-muted);
+}
+
+.record__value {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.5rem;
+}
+
+.record__figure {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+/* ---- 3 et 5. Les barres ---- */
+
+.bar-chart {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: stretch;
+  gap: 0.25rem;
+  height: 8rem;
+}
+
+.bar-chart--small {
+  height: 6rem;
+}
+
+.bar-chart__item {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.bar-chart__count {
+  font-size: 0.75rem;
+  color: var(--color-ink-muted);
+  min-height: 1em;
+}
+
+/* Une barre vide garde un filet, pour qu'on voie la période. */
+.bar-chart__bar {
+  width: 100%;
+  min-height: 2px;
+  border-radius: var(--radius-small) var(--radius-small) 0 0;
+  background: var(--color-accent-soft-hover);
+  transition: height 0.3s ease-out;
+}
+
+.bar-chart__item--current .bar-chart__bar {
+  background: var(--color-accent);
+}
+
+.bar-chart__label {
+  font-size: 0.6875rem;
+  color: var(--color-ink-muted);
+  white-space: nowrap;
+}
+
+.bar-chart__item--current .bar-chart__label {
+  color: var(--color-accent);
+  font-weight: 700;
+}
+
+/* ---- 4. Vos goûts ---- */
+
+.share-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.375rem;
+}
+
+.share {
+  display: grid;
+  grid-template-columns: minmax(0, 7.5rem) minmax(0, 1fr) 3rem;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--font-size-small);
+}
+
+.share__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.share__track {
+  height: 0.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-sunken);
+  overflow: hidden;
+}
+
+.share__fill {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  transition: width 0.3s ease-out;
+}
+
+.share__percent {
+  text-align: right;
+  color: var(--color-ink-muted);
+}
+
+.taste-facts {
+  margin: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.taste-facts dt {
+  font-size: var(--font-size-small);
+  color: var(--color-ink-muted);
+}
+
+.taste-facts dd {
+  margin: 0;
+}
+
+/* ---- 6. Les courses ---- */
+
+.small-figures {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  font-size: var(--font-size-small);
+  color: var(--color-ink-muted);
+}
+
+.small-figures__value {
+  display: block;
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--color-accent);
+}
+
+/* ---- 7. Les oubliées ---- */
+
+.forgotten-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.forgotten-recipe {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.forgotten-recipe__link {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  text-decoration: none;
+}
+
+.forgotten-recipe__photo {
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius-small);
+}
+
+.forgotten-recipe__text {
+  display: grid;
+  min-width: 0;
+}
+
+.forgotten-recipe__title {
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.forgotten-recipe__detail {
+  font-size: var(--font-size-small);
+  color: var(--color-ink-muted);
+}
+
+.forgotten-recipe__menu-button svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.forgotten-recipe__menu-button--on-menu:disabled {
+  opacity: 1;
+  cursor: default;
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+.forgotten-recipe__menu-button--on-menu svg {
+  animation: pop-in 0.3s ease-out;
+}
+
+/* ---- Desktop : la largeur sert, les cartes se rangent en grille ---- */
+
+@media (min-width: 48rem) {
+  .dashboard-header__kicker {
+    font-size: 0.8125rem;
+  }
+
+  .headline-figures {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+
+  .headline-figure {
+    padding: 1.25rem 0.75rem;
+  }
+
+  .headline-figure__value {
+    font-size: 3.25rem;
+  }
+
+  .dashboard-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+
+  .dashboard-card--wide {
+    grid-column: 1 / -1;
+  }
+
+  .dashboard-card {
+    padding: 1.5rem;
+    gap: 1rem;
+  }
+
+  .dashboard-card__title {
+    font-size: 1.5rem;
+  }
+
+  .dashboard-card__number {
+    top: 0.75rem;
+    right: 1.25rem;
+    font-size: 3.25rem;
+  }
+
+  .podium {
+    gap: 1rem;
+    max-width: 32rem;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .podium-step__photo {
+    width: 4.5rem;
+    height: 4.5rem;
+  }
+
+  .podium-step--place-1 .podium-step__photo {
+    width: 6rem;
+    height: 6rem;
+  }
+
+  .podium-step__title {
+    font-size: var(--font-size-body);
+  }
+
+  .podium-step--place-1 .podium-step__block {
+    height: 6rem;
+  }
+
+  .podium-step--place-2 .podium-step__block {
+    height: 4.25rem;
+  }
+
+  .podium-step--place-3 .podium-step__block {
+    height: 3rem;
+  }
+
+  .dashboard-sentence {
+    font-size: 1.25rem;
+  }
+
+  .forgotten-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem 1.5rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .dashboard-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .dashboard-card--wide {
+    grid-column: span 2;
+  }
+}

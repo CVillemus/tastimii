@@ -81,6 +81,21 @@
           </svg>
           Ingrédients
         </a>
+        <a
+          class="main-navigation__tab"
+          routerLink="/tableau-de-bord"
+          routerLinkActive="main-navigation__tab--active"
+          ariaCurrentWhenActive="page"
+        >
+          <!-- Trois barres au trait fin, posées sur un filet. -->
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 20h18" />
+            <path d="M6 20v-7M12 20V5M18 20v-10" />
+          </svg>
+          <!-- « Stats » sur mobile (place comptée en bas), « Tableau de bord » sur desktop. -->
+          <span class="main-navigation__label--mobile">Stats</span>
+          <span class="main-navigation__label--desktop">Tableau de bord</span>
+        </a>
       </nav>
 
       <button class="sign-out-button" type="button" (click)="signOut()">Se déconnecter</button>

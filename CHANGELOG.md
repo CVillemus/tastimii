@@ -17,6 +17,8 @@ Rien pour l'instant.
 
 ### Ajouts
 
+- **Tableau de bord** : un nouvel onglet (« Stats » sur téléphone, « Tableau de bord » sur ordinateur) qui raconte votre cuisine façon magazine, pour le mois, l'année ou depuis toujours. Les grands chiffres (recettes, plats cuisinés, parts servies, ingrédients), le podium des recettes les plus cuisinées, les records du carnet (la plus rapide, la plus patiente, la plus fournie, la plus généreuse), le rythme (plats par semaine ou par mois, jour préféré, semaines d'affilée), vos goûts (types de plat, envies, ingrédient star, rayon roi), le carnet qui grandit (ajouts par mois, livre de chevet, photos et durées à compléter), les courses, et les recettes oubliées avec un bouton pour les remettre au menu. De petites phrases accompagnent chaque rubrique (« votre plat signature », « le dimanche, c'est cuisine »).
+- **Historique des courses** : chaque « Courses faites » est maintenant gardé (date, recettes du menu, articles achetés) pour le tableau de bord : nombre de sorties, recette la plus mise au menu, part des recettes cuisinées ensuite, articles toujours dans le cabas.
 - **Autre chose à acheter** : sur la page Courses, sous les recettes du menu, le bouton « Autre chose à acheter » ouvre un petit formulaire pour ajouter du café, du lait, du liquide vaisselle… avec une quantité si besoin (« 2 paquets ») et son rayon. Pendant la frappe, l'app propose les articles déjà achetés et les ingrédients des recettes, avec leur rayon déjà choisi. L'article apparaît dans son rayon et se coche comme les autres lignes ; « × » le retire. La liste s'affiche aussi sans aucune recette au menu.
 - **Trois nouveaux rayons** : ☕ Boissons, 🧽 Entretien et 🧴 Hygiène (à renommer ou supprimer sur la page Ingrédients si besoin).
 
@@ -27,6 +29,7 @@ Rien pour l'instant.
 
 ### Base de données
 
+- **Script 016** (`016_tableau_de_bord.sql`) : remet à zéro le nombre de fois où chaque recette a été cuisinée (efface les « Cuisinée » d'avant le 01/12/2026, venus des tests) et crée l'historique des courses. Lancé le 05/12/2026, relançable sans danger.
 - Script `015_articles_de_la_liste_de_courses.sql` (lancé le 05/12/2026) : nouvelle table des articles, trois rayons, et « Courses faites » qui garde les articles non cochés.
 
 ## 04/12/2026

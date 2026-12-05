@@ -70,11 +70,13 @@ src/app/
     ingredients/    types d'ingrédients, ingrédients, regroupement par type
     recipes/        recettes, commentaires, calcul des quantités
     shopping-list/  liste de courses et son calcul par rayon
+    dashboard/      données et calculs des stats du tableau de bord
   features/
     recipes/        liste, détail, formulaire (création + modification)
     shopping-list/  page des courses
     ingredients/    gestion des types et des ingrédients
     tags/           gestion des tags et de leurs catégories
+    dashboard/      tableau de bord (stats)
   shared/
     rich-text-editor/  éditeur de texte riche (Tiptap), compatible `[formField]`
     rich-text/         liens cliquables à l'affichage (`linkifyRichText`)

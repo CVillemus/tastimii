@@ -59,6 +59,14 @@ const signedInRoutes: Routes = [
         (module) => module.IngredientsPage,
       ),
   },
+  {
+    path: 'tableau-de-bord',
+    title: 'Tableau de bord · Tastimii',
+    loadComponent: () =>
+      import('./features/dashboard/dashboard-page/dashboard-page').then(
+        (module) => module.DashboardPage,
+      ),
+  },
   { path: '**', redirectTo: 'recettes' },
 ];
 

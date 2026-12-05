@@ -1,0 +1,440 @@
+<div class="page dashboard">
+  <header class="dashboard-header">
+    <p class="dashboard-header__kicker">Le carnet en chiffres</p>
+    <h1 class="dashboard-header__title">{{ periodHeadline() }}</h1>
+    <div class="period-choices" role="group" aria-label="Période">
+      @for (periodOption of periodOptions; track periodOption.period) {
+        <button
+          class="tag-chip"
+          [class.tag-chip--selected]="periodOption.period === selectedPeriod()"
+          type="button"
+          [attr.aria-pressed]="periodOption.period === selectedPeriod()"
+          (click)="selectPeriod(periodOption.period)"
+        >
+          {{ periodOption.label }}
+        </button>
+      }
+    </div>
+  </header>
+
+  @if (stats(); as dashboardStats) {
+    <div class="loaded-content">
+      <!-- La une : les grands chiffres. -->
+      <ul class="headline-figures">
+        <li class="headline-figure">
+          <span class="headline-figure__value figures">{{
+            dashboardStats.headline.recipeCount
+          }}</span>
+          <span class="headline-figure__label">recettes au carnet</span>
+        </li>
+        <li class="headline-figure">
+          <span class="headline-figure__value figures">{{
+            dashboardStats.headline.cookedDishCount
+          }}</span>
+          <span class="headline-figure__label">
+            {{
+              countLabel(dashboardStats.headline.cookedDishCount, 'plat cuisiné', 'plats cuisinés')
+            }}
+          </span>
+        </li>
+        <li class="headline-figure">
+          <span class="headline-figure__value figures">{{
+            dashboardStats.headline.servedServingCount
+          }}</span>
+          <span class="headline-figure__label">
+            {{
+              countLabel(dashboardStats.headline.servedServingCount, 'part servie', 'parts servies')
+            }}
+          </span>
+        </li>
+        <li class="headline-figure">
+          <span class="headline-figure__value figures">{{
+            dashboardStats.headline.ingredientCount
+          }}</span>
+          <span class="headline-figure__label">ingrédients différents</span>
+        </li>
+      </ul>
+
+      <p class="ornament" aria-hidden="true">✦</p>
+
+      <div class="dashboard-grid">
+        <!-- 1. Le podium. -->
+        <section class="dashboard-card dashboard-card--wide card" aria-labelledby="podium-title">
+          <p class="dashboard-card__number">1</p>
+          <h2 class="dashboard-card__title" id="podium-title">Le podium</h2>
+          @if (dashboardStats.podium.length > 0) {
+            <ol class="podium">
+              @for (podiumStep of podiumSteps(); track podiumStep.ranking.recipe.id) {
+                <li class="podium-step" [class]="'podium-step--place-' + podiumStep.place">
+                  <a
+                    class="podium-step__recipe"
+                    [routerLink]="['/recettes', podiumStep.ranking.recipe.id]"
+                  >
+                    <app-recipe-photo
+                      class="podium-step__photo"
+                      [photoUrl]="podiumStep.ranking.recipe.photoUrl"
+                    />
+                    <span class="podium-step__title">{{ podiumStep.ranking.recipe.title }}</span>
+                    <span class="podium-step__count">
+                      <span class="figures">{{ podiumStep.ranking.count }}</span>
+                      {{ countLabel(podiumStep.ranking.count, 'fois', 'fois') }}
+                    </span>
+                  </a>
+                  <span class="podium-step__block figures" aria-hidden="true">{{
+                    podiumStep.place
+                  }}</span>
+                </li>
+              }
+            </ol>
+            @if (dashboardStats.signatureSentence !== null) {
+              <p class="dashboard-sentence">«&nbsp;{{ dashboardStats.signatureSentence }}&nbsp;»</p>
+            }
+            @if (dashboardStats.podium.length > 3) {
+              <ol class="ranking-list" start="4">
+                @for (ranking of dashboardStats.podium.slice(3); track ranking.recipe.id) {
+                  <li>
+                    <a [routerLink]="['/recettes', ranking.recipe.id]">{{
+                      ranking.recipe.title
+                    }}</a>
+                    <span class="ranking-list__count figures">{{ ranking.count }}</span>
+                  </li>
+                }
+              </ol>
+            }
+          } @else {
+            <p class="dashboard-empty">
+              Pas encore de plat cuisiné {{ periodDescription() }}. Marquez vos recettes
+              «&nbsp;Cuisinée&nbsp;» dans l'onglet Cuisine pour lancer le classement.
+            </p>
+          }
+        </section>
+
+        <!-- 2. Les records. -->
+        <section class="dashboard-card card" aria-labelledby="records-title">
+          <p class="dashboard-card__number">2</p>
+          <h2 class="dashboard-card__title" id="records-title">Les records</h2>
+          @if (dashboardStats.records.length > 0) {
+            <dl class="record-list">
+              @for (recipeRecord of dashboardStats.records; track recipeRecord.label) {
+                <div class="record">
+                  <dt class="record__label">{{ recipeRecord.label }}</dt>
+                  <dd class="record__value">
+                    <span class="record__figure figures">{{ recipeRecord.valueLabel }}</span>
+                    <a [routerLink]="['/recettes', recipeRecord.recipe.id]">{{
+                      recipeRecord.recipe.title
+                    }}</a>
+                  </dd>
+                </div>
+              }
+            </dl>
+          } @else {
+            <p class="dashboard-empty">Les records arrivent avec vos premières recettes.</p>
+          }
+        </section>
+
+        <!-- 3. Le rythme. -->
+        <section class="dashboard-card card" aria-labelledby="rhythm-title">
+          <p class="dashboard-card__number">3</p>
+          <h2 class="dashboard-card__title" id="rhythm-title">Le rythme</h2>
+          @let rhythmBars = dashboardStats.rhythm.bars;
+          <ol class="bar-chart" aria-label="Plats cuisinés au fil du temps">
+            @for (rhythmBar of rhythmBars; track rhythmBar.label) {
+              <li class="bar-chart__item" [class.bar-chart__item--current]="rhythmBar.isCurrent">
+                <span class="bar-chart__count figures">{{
+                  rhythmBar.count > 0 ? rhythmBar.count : ''
+                }}</span>
+                <span
+                  class="bar-chart__bar"
+                  [style.height.%]="barHeightPercent(rhythmBar, rhythmBars)"
+                ></span>
+                <span class="bar-chart__label">{{ rhythmBar.label }}</span>
+                <span class="visually-hidden">: {{ rhythmBar.count }}</span>
+              </li>
+            }
+          </ol>
+          @if (dashboardStats.rhythm.sentence !== null) {
+            <p class="dashboard-sentence">«&nbsp;{{ dashboardStats.rhythm.sentence }}&nbsp;»</p>
+          } @else {
+            <p class="dashboard-empty">Le rythme se dessinera au fil de vos plats cuisinés.</p>
+          }
+        </section>
+
+        <!-- 4. Vos goûts. -->
+        <section class="dashboard-card card" aria-labelledby="tastes-title">
+          <p class="dashboard-card__number">4</p>
+          <h2 class="dashboard-card__title" id="tastes-title">Vos goûts</h2>
+          @let tastes = dashboardStats.tastes;
+          <p class="dashboard-card__hint">
+            {{
+              tastes.isBasedOnCookings
+                ? "D'après vos plats cuisinés " + periodDescription()
+                : "D'après tout le carnet, en attendant vos plats cuisinés"
+            }}
+          </p>
+          @for (
+            shareGroup of [
+              { label: 'Type de plat', shares: tastes.dishTypes },
+              { label: 'Envie', shares: tastes.cravings },
+            ];
+            track shareGroup.label
+          ) {
+            @if (shareGroup.shares.length > 0) {
+              <ul class="share-list" [attr.aria-label]="shareGroup.label">
+                @for (share of shareGroup.shares; track share.label) {
+                  <li class="share">
+                    <span class="share__label">{{ share.label }}</span>
+                    <span class="share__track" aria-hidden="true">
+                      <span class="share__fill" [style.width.%]="share.percent"></span>
+                    </span>
+                    <span class="share__percent figures">{{ share.percent }} %</span>
+                  </li>
+                }
+              </ul>
+            }
+          }
+          <dl class="taste-facts">
+            @if (tastes.starIngredient !== null) {
+              <div>
+                <dt>Ingrédient star</dt>
+                <dd>
+                  {{ tastes.starIngredient.name }}
+                  <span class="muted"
+                    >· dans <span class="figures">{{ tastes.starIngredient.recipeCount }}</span>
+                    {{ countLabel(tastes.starIngredient.recipeCount, 'recette', 'recettes') }}</span
+                  >
+                </dd>
+              </div>
+            }
+            @if (tastes.topAisle !== null) {
+              <div>
+                <dt>Rayon roi</dt>
+                <dd>
+                  {{ tastes.topAisle.label }}
+                  <span class="muted"
+                    >· <span class="figures">{{ tastes.topAisle.percent }} %</span> des
+                    ingrédients</span
+                  >
+                </dd>
+              </div>
+            }
+          </dl>
+          @if (tastes.profileSentence !== null) {
+            <p class="dashboard-sentence">«&nbsp;{{ tastes.profileSentence }}&nbsp;»</p>
+          }
+        </section>
+
+        <!-- 5. Le carnet grandit. -->
+        <section class="dashboard-card card" aria-labelledby="notebook-title">
+          <p class="dashboard-card__number">5</p>
+          <h2 class="dashboard-card__title" id="notebook-title">Le carnet grandit</h2>
+          @let notebook = dashboardStats.notebook;
+          @let additionBars = notebook.additionBars;
+          <ol class="bar-chart bar-chart--small" aria-label="Recettes ajoutées par mois">
+            @for (additionBar of additionBars; track additionBar.label) {
+              <li class="bar-chart__item" [class.bar-chart__item--current]="additionBar.isCurrent">
+                <span class="bar-chart__count figures">{{
+                  additionBar.count > 0 ? '+' + additionBar.count : ''
+                }}</span>
+                <span
+                  class="bar-chart__bar"
+                  [style.height.%]="barHeightPercent(additionBar, additionBars)"
+                ></span>
+                <span class="bar-chart__label">{{ additionBar.label }}</span>
+                <span class="visually-hidden">: {{ additionBar.count }}</span>
+              </li>
+            }
+          </ol>
+          <dl class="taste-facts">
+            @if (notebook.sources.length > 0) {
+              <div>
+                <dt>Livre de chevet</dt>
+                <dd>
+                  {{ notebook.sources[0].label }}
+                  <span class="muted"
+                    >· <span class="figures">{{ notebook.sources[0].recipeCount }}</span>
+                    {{ countLabel(notebook.sources[0].recipeCount, 'recette', 'recettes') }}</span
+                  >
+                </dd>
+              </div>
+            }
+            @if (notebook.sources.length > 1) {
+              <div>
+                <dt>Ensuite</dt>
+                <dd>
+                  @for (
+                    source of notebook.sources.slice(1);
+                    track source.label;
+                    let isLast = $last
+                  ) {
+                    {{ source.label }} (<span class="figures">{{ source.recipeCount }}</span
+                    >){{ isLast ? '' : ', ' }}
+                  }
+                </dd>
+              </div>
+            }
+            <div>
+              <dt>À compléter</dt>
+              <dd>
+                <span class="figures">{{ notebook.photoCount }}</span>
+                {{ countLabel(notebook.photoCount, 'photo', 'photos') }} sur
+                <span class="figures">{{ dashboardStats.headline.recipeCount }}</span>
+                @if (notebook.withoutDurationCount > 0) {
+                  ·
+                  <span class="figures">{{ notebook.withoutDurationCount }}</span>
+                  sans durée
+                }
+              </dd>
+            </div>
+          </dl>
+          @if (notebook.addedInPeriodCount > 0) {
+            <p class="dashboard-sentence">
+              «&nbsp;{{ notebook.addedInPeriodCount }}
+              {{
+                countLabel(notebook.addedInPeriodCount, 'nouvelle recette', 'nouvelles recettes')
+              }}
+              {{ periodDescription() }}.&nbsp;»
+            </p>
+          }
+        </section>
+
+        <!-- 6. Les courses. -->
+        <section class="dashboard-card card" aria-labelledby="shopping-title">
+          <p class="dashboard-card__number">6</p>
+          <h2 class="dashboard-card__title" id="shopping-title">Les courses</h2>
+          @let shopping = dashboardStats.shopping;
+          @if (shopping.tripCount > 0) {
+            <ul class="small-figures">
+              <li>
+                <span class="small-figures__value figures">{{ shopping.tripCount }}</span>
+                {{ countLabel(shopping.tripCount, 'sortie courses', 'sorties courses') }}
+              </li>
+              <li>
+                <span class="small-figures__value figures">{{ shopping.menuRecipeCount }}</span>
+                {{ countLabel(shopping.menuRecipeCount, 'recette au menu', 'recettes au menu') }}
+              </li>
+              @if (shopping.cookedAfterMenuPercent !== null) {
+                <li>
+                  <span class="small-figures__value figures"
+                    >{{ shopping.cookedAfterMenuPercent }} %</span
+                  >
+                  cuisinées ensuite
+                </li>
+              }
+            </ul>
+            <dl class="taste-facts">
+              @if (shopping.topMenuRecipes.length > 0) {
+                <div>
+                  <dt>La plus mise au menu</dt>
+                  <dd>
+                    <a [routerLink]="['/recettes', shopping.topMenuRecipes[0].recipe.id]">{{
+                      shopping.topMenuRecipes[0].recipe.title
+                    }}</a>
+                    <span class="muted">
+                      ·
+                      <span class="figures">{{ shopping.topMenuRecipes[0].count }}</span> fois</span
+                    >
+                  </dd>
+                </div>
+              }
+              @if (shopping.topExtraItems.length > 0) {
+                <div>
+                  <dt>Toujours dans le cabas</dt>
+                  <dd>
+                    @for (
+                      extraItem of shopping.topExtraItems;
+                      track extraItem.name;
+                      let isLast = $last
+                    ) {
+                      {{ extraItem.name }} (<span class="figures">{{ extraItem.count }}</span
+                      >){{ isLast ? '' : ', ' }}
+                    }
+                  </dd>
+                </div>
+              }
+            </dl>
+          } @else {
+            <p class="dashboard-empty">
+              Pas de courses enregistrées {{ periodDescription() }}. Chaque «&nbsp;Courses
+              faites&nbsp;» est désormais gardé : sorties, recettes au menu et articles achetés
+              apparaîtront ici.
+            </p>
+          }
+        </section>
+
+        <!-- 7. Les oubliées. -->
+        <section class="dashboard-card dashboard-card--wide card" aria-labelledby="forgotten-title">
+          <p class="dashboard-card__number">7</p>
+          <h2 class="dashboard-card__title" id="forgotten-title">Les oubliées</h2>
+          @if (menuErrorMessage() !== null) {
+            <p class="error-message" role="alert">{{ menuErrorMessage() }}</p>
+          }
+          @if (forgottenGroups().length === 0) {
+            <p class="dashboard-empty">Toutes vos recettes ont été cuisinées récemment. Bravo !</p>
+          } @else {
+            @for (forgottenGroup of forgottenGroups(); track forgottenGroup.hint) {
+              <p class="dashboard-card__hint">{{ forgottenGroup.hint }}</p>
+              <ul class="forgotten-list">
+                @for (forgottenRow of forgottenGroup.rows; track forgottenRow.recipe.id) {
+                  @let recipe = forgottenRow.recipe;
+                  @let isOnMenu = menuRecipeIds().has(recipe.id);
+                  <li class="forgotten-recipe">
+                    <a class="forgotten-recipe__link" [routerLink]="['/recettes', recipe.id]">
+                      <app-recipe-photo
+                        class="forgotten-recipe__photo"
+                        [photoUrl]="recipe.photoUrl"
+                      />
+                      <span class="forgotten-recipe__text">
+                        <span class="forgotten-recipe__title">{{ recipe.title }}</span>
+                        @if (forgottenRow.detail !== null) {
+                          <span class="forgotten-recipe__detail">{{ forgottenRow.detail }}</span>
+                        }
+                      </span>
+                    </a>
+                    <button
+                      class="icon-button forgotten-recipe__menu-button"
+                      [class.forgotten-recipe__menu-button--on-menu]="isOnMenu"
+                      type="button"
+                      [disabled]="isOnMenu || busyRecipeIds().has(recipe.id)"
+                      [attr.aria-label]="
+                        isOnMenu
+                          ? recipe.title + ' est au menu'
+                          : 'Mettre ' + recipe.title + ' au menu'
+                      "
+                      [title]="isOnMenu ? 'Au menu' : 'Mettre au menu'"
+                      (click)="addForgottenRecipeToMenu(recipe)"
+                    >
+                      @if (isOnMenu) {
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M5 12l5 5L20 7" />
+                        </svg>
+                      } @else {
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M5 9h14v10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z" />
+                          <path d="M8.5 12V7.5a3.5 3.5 0 0 1 7 0V12" />
+                        </svg>
+                      }
+                    </button>
+                  </li>
+                }
+              </ul>
+            }
+          }
+        </section>
+      </div>
+    </div>
+  } @else if (dashboardDataResource.error()) {
+    <p class="status-message error-message">
+      Impossible de charger le tableau de bord. Vérifiez la connexion.
+    </p>
+  } @else {
+    <div class="dashboard-grid" aria-busy="true" aria-label="Chargement du tableau de bord">
+      @for (skeletonCard of skeletonCards; track skeletonCard) {
+        <div class="dashboard-card card">
+          <span class="skeleton skeleton--title skeleton--short"></span>
+          <span class="skeleton skeleton--text"></span>
+          <span class="skeleton skeleton--text skeleton--medium"></span>
+        </div>
+      }
+    </div>
+  }
+</div>
