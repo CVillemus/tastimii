@@ -6,6 +6,7 @@ import {
   findStarterStepLegend,
   moveArrayItem,
   NO_UNIT_CHOICE,
+  toStoredDurationMinutes,
   toStoredQuantityAndUnit,
   toUnitChoice,
   UnitChoice,
@@ -61,5 +62,17 @@ describe("unités d'une ligne d'ingrédient", () => {
 
   it('garde une unité habituelle telle quelle', () => {
     expect(toStoredQuantityAndUnit(200, 'g')).toEqual({ quantity: 200, unit: 'g' });
+  });
+});
+
+describe('toStoredDurationMinutes', () => {
+  it('garde une durée positive', () => {
+    expect(toStoredDurationMinutes(35)).toBe(35);
+  });
+
+  it('enregistre vide un champ vide, vidé ou à 0 (sans cuisson)', () => {
+    expect(toStoredDurationMinutes(null)).toBeNull();
+    expect(toStoredDurationMinutes(Number.NaN)).toBeNull();
+    expect(toStoredDurationMinutes(0)).toBeNull();
   });
 });

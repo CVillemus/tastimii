@@ -220,3 +220,14 @@ export function isNewIngredientName(
   const normalizedName: string = normalizeIngredientName(ingredientName);
   return normalizedName.length > 0 && !ingredientsByNormalizedName.has(normalizedName);
 }
+
+/**
+ * Durée à enregistrer : un champ vide (`null`, ou `NaN` pour un champ nombre vidé) ou 0 veut dire
+ * « pas de cette étape » (une salade n'a pas de cuisson) et s'enregistre vide.
+ */
+export function toStoredDurationMinutes(durationMinutes: number | null): number | null {
+  if (durationMinutes === null || Number.isNaN(durationMinutes) || durationMinutes <= 0) {
+    return null;
+  }
+  return durationMinutes;
+}

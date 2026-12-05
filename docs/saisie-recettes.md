@@ -38,7 +38,7 @@ exemple à partir d'une photo de livre.
 
 ## Infos de la recette
 
-- **Durées** (depuis le script 012) : deux champs séparés, **préparation** (`preparation_minutes`) et **cuisson** (`cooking_minutes`), comme dans les livres (« Préparation 10 min, cuisson 15 min »). Au moins une des deux est obligatoire ; sans cuisson, laisser la cuisson vide.
+- **Durées** (depuis le script 012) : deux champs séparés, **préparation** (`preparation_minutes`) et **cuisson** (`cooking_minutes`), comme dans les livres (« Préparation 10 min, cuisson 15 min »). Au moins une des deux est obligatoire ; sans cuisson (salade, tartinade…), laisser la cuisson vide (`null`), jamais 0.
 - **Parts** : celles du livre.
 - **Tags** : par catégorie, parmi les tags existants : un ou plusieurs types de plat (Pâtes,
   Gratin, Soupe…), au plus une saison (Été ou Hiver ; aucune = toute l'année), des envies

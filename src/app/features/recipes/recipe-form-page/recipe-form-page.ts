@@ -70,6 +70,7 @@ import {
   RecipeFormModel,
   RecipeFormStep,
   toRecipeFormModel,
+  toStoredDurationMinutes,
   toStoredQuantityAndUnit,
 } from './recipe-form.model';
 import {
@@ -201,10 +202,12 @@ export class RecipeFormPage {
       required(recipeFormPath.baseServings, { message: 'Indiquez le nombre de parts.' });
       min(recipeFormPath.baseServings, 1, { message: 'Au moins une part.' });
       min(recipeFormPath.preparationMinutes, 1, { message: 'Au moins une minute.' });
-      min(recipeFormPath.cookingMinutes, 1, { message: 'Au moins une minute.' });
+      // Cuisson facultative : vide ou 0 = sans cuisson (salade…), enregistrée vide.
+      min(recipeFormPath.cookingMinutes, 0, { message: 'La durée ne peut pas être négative.' });
       // Au moins une des deux durées (le message s'affiche sous la préparation).
       validate(recipeFormPath.preparationMinutes, ({ value, valueOf }) =>
-        isMissingDuration(value()) && isMissingDuration(valueOf(recipeFormPath.cookingMinutes))
+        isMissingDuration(value()) &&
+        toStoredDurationMinutes(valueOf(recipeFormPath.cookingMinutes)) === null
           ? {
               kind: 'dureeManquante',
               message: 'Indiquez une durée de préparation ou de cuisson.',
@@ -769,8 +772,8 @@ export class RecipeFormPage {
     const recipeDraft: RecipeDraft = {
       title: formModel.title,
       baseServings: formModel.baseServings,
-      preparationMinutes: formModel.preparationMinutes,
-      cookingMinutes: formModel.cookingMinutes,
+      preparationMinutes: toStoredDurationMinutes(formModel.preparationMinutes),
+      cookingMinutes: toStoredDurationMinutes(formModel.cookingMinutes),
       descriptionHtml: formModel.descriptionHtml,
       origin: formModel.origin,
       tagIds: formModel.tagIds,

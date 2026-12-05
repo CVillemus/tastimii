@@ -26,6 +26,7 @@ Rien pour l'instant.
 
 - **Courses faites** : les articles cochés quittent la liste, ceux qui ne le sont pas restent pour la prochaine fois (le produit qui manquait en rayon). Sans recette au menu, « Courses faites » retire simplement les articles cochés. « Vider la liste » enlève tout.
 - **Modifier une recette, plus simple** : on garde les trois onglets Infos, Ingrédients et Préparation pour passer de l'un à l'autre (rien n'est perdu en changeant d'onglet), mais plus de bouton « Suivant » ni « Précédent ». Un seul bouton « Enregistrer », toujours visible en bas de l'écran, enregistre les trois onglets d'un coup et revient sur la fiche de la recette. S'il manque quelque chose, l'onglet concerné s'ouvre sur le champ à corriger. Pour une nouvelle recette, rien ne change : on avance étape par étape avec « Suivant ».
+- **Temps de cuisson facultatif** : le formulaire l'indique (« Cuisson (min, facultatif) ») et accepte 0, enregistré comme « sans cuisson », pour une salade par exemple. Seule la préparation s'affiche alors sur la recette.
 
 ### Base de données
 
