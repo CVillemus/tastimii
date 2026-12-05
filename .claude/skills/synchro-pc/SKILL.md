@@ -35,6 +35,14 @@ le PC d'origine et le commit concerné, puis committer et pousser.
 
 ## Actions en attente
 
+### Depuis le PC Windows où le projet est dans `C:\Users\marin\Documents\Tastimii`, le 05/12/2026 : autre chose à acheter
+
+À faire sur l'autre PC :
+
+- [ ] `git pull`. Pas de nouvelle dépendance : pas besoin de `npm ci`.
+- [ ] Script Supabase 015 déjà lancé depuis le PC de Marine : ne pas le relancer (sans danger : il
+      est relançable).
+
 ### Depuis le PC Windows où le projet est dans `C:\Users\marin\Documents\Tastimii`, le 04/12/2026 : connexion obligatoire
 
 À faire sur l'autre PC :
