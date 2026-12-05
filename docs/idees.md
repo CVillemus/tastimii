@@ -4,7 +4,7 @@ Liste vivante : on ajoute les idées au fil de l'eau. Quand une idée est faite,
 « Déjà fait » (en bas), avec sa date. Rien dans « À faire » n'est encore décidé : chaque idée se
 discute avant d'être développée.
 
-Dernière mise à jour : 15/11/2026.
+Dernière mise à jour : 05/12/2026.
 
 ---
 
@@ -92,8 +92,6 @@ Dernière mise à jour : 15/11/2026.
 
 ## À faire : idées proposées par Claude
 
-- [ ] **Articles libres dans la liste de courses** : ajouter « papier toilette » ou « café » sans
-      recette, rangés dans un rayon. Rapide à faire, utile dès les prochaines courses.
 - [ ] **Mode cuisine** : la fiche en grand, l'écran du téléphone qui ne s'éteint pas pendant qu'on
       cuisine (API Wake Lock), les étapes qu'on coche au fur et à mesure.
 - [ ] **Minuteurs dans les étapes** : « Cuire 35 minutes » devient cliquable et lance un minuteur.
@@ -108,6 +106,12 @@ Dernière mise à jour : 15/11/2026.
 ---
 
 ## Déjà fait
+
+### 05/12/2026
+
+- [x] **Autre chose à acheter** : café, lait, liquide vaisselle… ajoutés à la liste de courses sans
+      recette, rangés dans un rayon (nouveaux rayons Boissons, Entretien, Hygiène), reproposés la
+      fois suivante avec leur rayon.
 
 ### 15/11/2026
 

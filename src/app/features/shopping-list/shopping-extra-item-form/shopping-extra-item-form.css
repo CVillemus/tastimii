@@ -1,0 +1,63 @@
+.extra-item {
+  display: grid;
+  gap: 0.625rem;
+  text-align: left;
+}
+
+/* Bouton au trait, couleur d'accent, comme « Ajouter » d'« À vérifier avant de partir ». */
+.extra-item__toggle {
+  justify-self: start;
+  gap: 0.375rem;
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+/* Sur la page vide (carte centrée), le bouton est centré lui aussi. */
+:host-context(.empty-state) .extra-item__toggle {
+  justify-self: center;
+}
+
+.extra-item__toggle:hover {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.extra-item__toggle svg {
+  width: 0.875rem;
+  height: 0.875rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.extra-item__form {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+  animation: slide-in 0.25s ease-out;
+}
+
+.extra-item__hint {
+  margin: 0;
+  font-size: var(--font-size-small);
+  color: var(--color-ink-muted);
+}
+
+/* Quantité et rayon côte à côte : la quantité est courte, le rayon prend le reste. */
+.extra-item__row {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 0.75rem;
+}
+
+.extra-item__row input,
+.extra-item__row select {
+  width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .extra-item__form {
+    animation: none;
+  }
+}

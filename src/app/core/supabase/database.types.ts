@@ -102,6 +102,18 @@ export type ShoppingListCheckedLineRow = {
   checked_at: string;
 };
 
+/** Article hors recettes (café, liquide vaisselle…), gardé après les courses pour être reproposé (script 015). */
+export type ShoppingExtraItemRow = {
+  id: string;
+  name: string;
+  /** Rayon (ligne de `ingredient_family`) ; `null` = Autres. */
+  family_id: string | null;
+  /** Quantité en texte libre (« 2 paquets ») ; vide = ''. */
+  quantity: string;
+  is_on_list: boolean;
+  added_at: string;
+};
+
 /** Profil d'un compte Supabase Auth (script 013) : nom affiché et rôle (owner, member). */
 export type ProfileRow = {
   id: string;
@@ -179,6 +191,12 @@ export type Database = {
         Row: ShoppingListCheckedLineRow;
         Insert: Pick<ShoppingListCheckedLineRow, 'line_key'> & Partial<ShoppingListCheckedLineRow>;
         Update: Partial<ShoppingListCheckedLineRow>;
+        Relationships: [];
+      };
+      shopping_extra_item: {
+        Row: ShoppingExtraItemRow;
+        Insert: Pick<ShoppingExtraItemRow, 'name'> & Partial<ShoppingExtraItemRow>;
+        Update: Partial<ShoppingExtraItemRow>;
         Relationships: [];
       };
     };

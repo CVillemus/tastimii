@@ -307,6 +307,23 @@
   margin: 0.75rem auto 0;
 }
 
+/* « Autre chose à acheter » : sous les recettes du menu, au-dessus de « Vider la liste ». */
+.menu__extra-item {
+  display: block;
+  margin-top: 1rem;
+}
+
+.menu > .menu__extra-item:first-child {
+  margin-top: 0;
+}
+
+/* Page vide : le bouton sous « Choisir des recettes », le formulaire sur toute la largeur. */
+.empty-state__extra-item {
+  display: block;
+  width: 100%;
+  max-width: 26rem;
+}
+
 /* Desktop : les rayons se rangent sur deux colonnes, chacun d'un seul tenant. */
 @media (min-width: 48rem) {
   .clear-button {

@@ -16,12 +16,14 @@ import { formatQuantityWithUnit } from '../../../core/recipes/quantity';
 import {
   AtHomeCheckItem,
   AtHomeCheckNeed,
+  ShoppingExtraItem,
   ShoppingList,
   ShoppingListAisle,
   ShoppingListLine,
   ShoppingListMenuRecipe,
 } from '../../../core/shopping-list/shopping-list.model';
 import { ShoppingListApi } from '../../../core/shopping-list/shopping-list-api';
+import { ShoppingExtraItemForm } from '../shopping-extra-item-form/shopping-extra-item-form';
 
 /** Avancement des courses : lignes cochées sur le total. */
 type ShoppingProgress = {
@@ -54,7 +56,7 @@ function saveAtHomeCheckCollapsed(isCollapsed: boolean): void {
 /** Liste de courses : recettes au menu (avec leurs parts) et ingrédients rangés par rayon. */
 @Component({
   selector: 'app-shopping-list-page',
-  imports: [RouterLink],
+  imports: [RouterLink, ShoppingExtraItemForm],
   templateUrl: './shopping-list-page.html',
   styleUrl: './shopping-list-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -85,6 +87,22 @@ export class ShoppingListPage {
   protected readonly shoppingListResource: ResourceRef<ShoppingList | undefined> = resource({
     loader: (): Promise<ShoppingList> => this.shoppingListApi.fetchShoppingList(),
   });
+
+  /** Au moins un article hors recettes sur la liste : la liste s'affiche même sans recette. */
+  protected readonly hasExtraItemsOnList: Signal<boolean> = computed(
+    () =>
+      this.shoppingListResource.hasValue() &&
+      this.shoppingListResource
+        .value()
+        .extraItems.some((extraItem: ShoppingExtraItem) => extraItem.isOnList),
+  );
+
+  /**
+   * Un article vient d'être ajouté : si la page vide laisse place à la liste, le formulaire de la
+   * colonne de gauche reste ouvert pour enchaîner.
+   */
+  private readonly hasAddedExtraItemState: WritableSignal<boolean> = signal(false);
+  protected readonly hasAddedExtraItem: Signal<boolean> = this.hasAddedExtraItemState.asReadonly();
 
   protected readonly shoppingProgress: Signal<ShoppingProgress> = computed(() => {
     const allLines: ShoppingListLine[] = this.shoppingListResource.hasValue()
@@ -142,6 +160,17 @@ export class ShoppingListPage {
       .join(' · ');
   }
 
+  protected reloadAfterExtraItemAdded(): void {
+    this.hasAddedExtraItemState.set(true);
+    this.shoppingListResource.reload();
+  }
+
+  /** « × » : l'article quitte la liste ; il reste proposé la prochaine fois. */
+  protected async removeExtraItemFromShoppingList(extraItemId: string): Promise<void> {
+    await this.shoppingListApi.removeExtraItemFromShoppingList(extraItemId);
+    this.shoppingListResource.reload();
+  }
+
   protected async decreaseMenuRecipeServings(menuRecipe: ShoppingListMenuRecipe): Promise<void> {
     if (menuRecipe.wantedServings <= MINIMUM_SERVINGS) {
       return;
@@ -166,14 +195,17 @@ export class ShoppingListPage {
     this.shoppingListResource.reload();
   }
 
-  /** « Courses faites » : les recettes du menu passent en cuisine, puis on ouvre la page Cuisine. */
+  /**
+   * « Courses faites » : les recettes du menu passent en cuisine (puis on ouvre la page Cuisine),
+   * les articles cochés quittent la liste, ceux qui ne le sont pas restent.
+   */
   protected async finishShopping(menuRecipeCount: number): Promise<void> {
     const recipeWord: string = menuRecipeCount > 1 ? 'recettes passent' : 'recette passe';
-    if (
-      !confirm(
-        `Courses faites ? ${menuRecipeCount} ${recipeWord} en cuisine et la liste est vidée.`,
-      )
-    ) {
+    const confirmationMessage: string =
+      menuRecipeCount > 0
+        ? `Courses faites ? ${menuRecipeCount} ${recipeWord} en cuisine et les articles cochés quittent la liste.`
+        : 'Courses faites ? Les articles cochés quittent la liste.';
+    if (!confirm(confirmationMessage)) {
       return;
     }
     this.isFinishingShoppingState.set(true);
@@ -181,7 +213,11 @@ export class ShoppingListPage {
     try {
       await this.kitchenApi.finishShopping();
       await this.kitchenStore.refreshKitchenRecipeCount();
-      await this.router.navigate(['/cuisine']);
+      if (menuRecipeCount > 0) {
+        await this.router.navigate(['/cuisine']);
+      } else {
+        this.shoppingListResource.reload();
+      }
     } catch {
       this.finishShoppingErrorMessageState.set(
         "Les recettes n'ont pas pu passer en cuisine. Vérifiez la connexion et réessayez.",

@@ -15,9 +15,19 @@ Rien pour l'instant.
 
 ## 05/12/2026
 
+### Ajouts
+
+- **Autre chose à acheter** : sur la page Courses, sous les recettes du menu, le bouton « Autre chose à acheter » ouvre un petit formulaire pour ajouter du café, du lait, du liquide vaisselle… avec une quantité si besoin (« 2 paquets ») et son rayon. Pendant la frappe, l'app propose les articles déjà achetés et les ingrédients des recettes, avec leur rayon déjà choisi. L'article apparaît dans son rayon et se coche comme les autres lignes ; « × » le retire. La liste s'affiche aussi sans aucune recette au menu.
+- **Trois nouveaux rayons** : ☕ Boissons, 🧽 Entretien et 🧴 Hygiène (à renommer ou supprimer sur la page Ingrédients si besoin).
+
 ### Changements
 
+- **Courses faites** : les articles cochés quittent la liste, ceux qui ne le sont pas restent pour la prochaine fois (le produit qui manquait en rayon). Sans recette au menu, « Courses faites » retire simplement les articles cochés. « Vider la liste » enlève tout.
 - **Modifier une recette, plus simple** : on garde les trois onglets Infos, Ingrédients et Préparation pour passer de l'un à l'autre (rien n'est perdu en changeant d'onglet), mais plus de bouton « Suivant » ni « Précédent ». Un seul bouton « Enregistrer », toujours visible en bas de l'écran, enregistre les trois onglets d'un coup et revient sur la fiche de la recette. S'il manque quelque chose, l'onglet concerné s'ouvre sur le champ à corriger. Pour une nouvelle recette, rien ne change : on avance étape par étape avec « Suivant ».
+
+### Base de données
+
+- Script `015_articles_de_la_liste_de_courses.sql` (lancé le 05/12/2026) : nouvelle table des articles, trois rayons, et « Courses faites » qui garde les articles non cochés.
 
 ## 04/12/2026
 

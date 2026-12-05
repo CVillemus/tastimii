@@ -1,3 +1,4 @@
+import { IngredientType } from '../ingredients/ingredient.model';
 import { RecipeDraftIngredientLine } from '../recipes/recipe.model';
 
 /** Recette mise au menu des courses, avec le nombre de parts voulu. */
@@ -44,6 +45,10 @@ export type ShoppingListLine = {
    * permet de l'y renvoyer. `null` pour un ingrédient ordinaire.
    */
   addedFromAtHomeKey: string | null;
+  /** Article hors recettes (« Autre chose à acheter ») : son id, pour le retirer. `null` sinon. */
+  extraItemId: string | null;
+  /** Quantité en texte libre d'un article (« 2 paquets ») ; vide pour une ligne de recette. */
+  freeQuantity: string;
 };
 
 /** Un rayon du magasin (le type des ingrédients) et ses lignes. */
@@ -74,9 +79,41 @@ export type AtHomeCheckItem = {
   needs: AtHomeCheckNeed[];
 };
 
+/**
+ * Article hors recettes (café, liquide vaisselle…), rangé dans un rayon. Il reste connu après les
+ * courses (`isOnList` à faux) pour être reproposé avec son rayon.
+ */
+export type ShoppingExtraItem = {
+  id: string;
+  name: string;
+  /** Rayon (type d'ingrédient) ; `null` = Autres. */
+  typeId: string | null;
+  freeQuantity: string;
+  isOnList: boolean;
+};
+
+/** Ce que propose le champ « Autre chose à acheter » pendant la frappe, avec son rayon. */
+export type ShoppingExtraItemSuggestion = {
+  name: string;
+  typeId: string | null;
+};
+
+/** Ce qu'on saisit pour ajouter un article à la liste. */
+export type NewShoppingExtraItem = {
+  name: string;
+  typeId: string | null;
+  freeQuantity: string;
+};
+
 /** Tout ce que la page des courses affiche. */
 export type ShoppingList = {
   menuRecipes: ShoppingListMenuRecipe[];
   itemsToCheckAtHome: AtHomeCheckItem[];
   aisles: ShoppingListAisle[];
+  /** Tous les articles connus, sur la liste ou non (pour les suggestions). */
+  extraItems: ShoppingExtraItem[];
+  /** Rayons proposés pour un article. */
+  ingredientTypes: IngredientType[];
+  /** Ingrédients des recettes, proposés aussi comme articles (avec leur rayon). */
+  extraItemSuggestions: ShoppingExtraItemSuggestion[];
 };

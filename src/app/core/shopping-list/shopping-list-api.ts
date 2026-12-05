@@ -3,12 +3,30 @@ import { IngredientsApi } from '../ingredients/ingredients-api';
 import {
   RecipeIngredientRow,
   RecipeRow,
+  ShoppingExtraItemRow,
   ShoppingListCheckedLineRow,
   ShoppingListRecipeRow,
 } from '../supabase/database.types';
 import { SUPABASE_CLIENT, TastimiiSupabaseClient } from '../supabase/supabase-client';
 import { buildItemsToCheckAtHome, buildShoppingListAisles } from './build-shopping-list-aisles';
-import { MenuEntry, ShoppingList, ShoppingListMenuRecipe } from './shopping-list.model';
+import { buildExtraItemLineKey, buildExtraItemSuggestions } from './shopping-extra-items';
+import {
+  MenuEntry,
+  NewShoppingExtraItem,
+  ShoppingExtraItem,
+  ShoppingList,
+  ShoppingListMenuRecipe,
+} from './shopping-list.model';
+
+function toShoppingExtraItem(extraItemRow: ShoppingExtraItemRow): ShoppingExtraItem {
+  return {
+    id: extraItemRow.id,
+    name: extraItemRow.name,
+    typeId: extraItemRow.family_id ?? null,
+    freeQuantity: extraItemRow.quantity ?? '',
+    isOnList: extraItemRow.is_on_list === true,
+  };
+}
 
 function toMenuEntry(menuEntryRow: ShoppingListRecipeRow): MenuEntry {
   return {
@@ -25,11 +43,13 @@ export class ShoppingListApi {
   private readonly ingredientsApi: IngredientsApi = inject(IngredientsApi);
 
   async fetchShoppingList(): Promise<ShoppingList> {
-    const [menuEntriesResponse, checkedLinesResponse, ingredientCatalog] = await Promise.all([
-      this.supabaseClient.from('shopping_list_recipe').select('*').order('added_at'),
-      this.supabaseClient.from('shopping_list_checked_line').select('*'),
-      this.ingredientsApi.fetchIngredientCatalog(),
-    ]);
+    const [menuEntriesResponse, checkedLinesResponse, extraItemsResponse, ingredientCatalog] =
+      await Promise.all([
+        this.supabaseClient.from('shopping_list_recipe').select('*').order('added_at'),
+        this.supabaseClient.from('shopping_list_checked_line').select('*'),
+        this.supabaseClient.from('shopping_extra_item').select('*').order('name'),
+        this.ingredientsApi.fetchIngredientCatalog(),
+      ]);
     if (menuEntriesResponse.error !== null) {
       throw menuEntriesResponse.error;
     }
@@ -37,6 +57,9 @@ export class ShoppingListApi {
       throw checkedLinesResponse.error;
     }
 
+    // Avant le script 015, la table n'existe pas : la liste s'affiche sans articles.
+    const extraItems: ShoppingExtraItem[] =
+      extraItemsResponse.error === null ? extraItemsResponse.data.map(toShoppingExtraItem) : [];
     const menuRecipes: ShoppingListMenuRecipe[] = await this.fetchMenuRecipes(
       menuEntriesResponse.data,
     );
@@ -48,7 +71,10 @@ export class ShoppingListApi {
     return {
       menuRecipes,
       itemsToCheckAtHome: buildItemsToCheckAtHome(menuRecipes, ingredientCatalog, checkedLineKeys),
-      aisles: buildShoppingListAisles(menuRecipes, ingredientCatalog, checkedLineKeys),
+      aisles: buildShoppingListAisles(menuRecipes, ingredientCatalog, checkedLineKeys, extraItems),
+      extraItems,
+      ingredientTypes: ingredientCatalog.types,
+      extraItemSuggestions: buildExtraItemSuggestions(extraItems, ingredientCatalog.ingredients),
     };
   }
 
@@ -115,12 +141,67 @@ export class ShoppingListApi {
     }
   }
 
-  /** Vide toute la liste : recettes au menu et lignes cochées. */
+  /**
+   * « Autre chose à acheter » : met l'article sur la liste. Un article déjà connu sous ce nom
+   * (`knownExtraItem`) est repris, avec le rayon et la quantité saisis cette fois.
+   */
+  async addExtraItemToShoppingList(
+    newExtraItem: NewShoppingExtraItem,
+    knownExtraItem: ShoppingExtraItem | undefined,
+  ): Promise<void> {
+    const extraItemValues: Pick<
+      ShoppingExtraItemRow,
+      'name' | 'family_id' | 'quantity' | 'is_on_list' | 'added_at'
+    > = {
+      name: newExtraItem.name.trim(),
+      family_id: newExtraItem.typeId,
+      quantity: newExtraItem.freeQuantity.trim(),
+      is_on_list: true,
+      added_at: new Date().toISOString(),
+    };
+    const { error } =
+      knownExtraItem === undefined
+        ? await this.supabaseClient.from('shopping_extra_item').insert(extraItemValues)
+        : await this.supabaseClient
+            .from('shopping_extra_item')
+            .update(extraItemValues)
+            .eq('id', knownExtraItem.id);
+    if (error !== null) {
+      throw error;
+    }
+  }
+
+  /** L'article quitte la liste (décoché) ; il reste proposé pour la prochaine fois. */
+  async removeExtraItemFromShoppingList(extraItemId: string): Promise<void> {
+    const [extraItemUpdate, checkedLineDeletion] = await Promise.all([
+      this.supabaseClient
+        .from('shopping_extra_item')
+        .update({ is_on_list: false, quantity: '' })
+        .eq('id', extraItemId),
+      this.supabaseClient
+        .from('shopping_list_checked_line')
+        .delete()
+        .eq('line_key', buildExtraItemLineKey(extraItemId)),
+    ]);
+    if (extraItemUpdate.error !== null) {
+      throw extraItemUpdate.error;
+    }
+    if (checkedLineDeletion.error !== null) {
+      throw checkedLineDeletion.error;
+    }
+  }
+
+  /** Vide toute la liste : recettes au menu, articles et lignes cochées. */
   async clearShoppingList(): Promise<void> {
     // Supabase refuse un `delete()` sans filtre : ces filtres sont toujours vrais.
     const [menuDeletion, checkedLinesDeletion] = await Promise.all([
       this.supabaseClient.from('shopping_list_recipe').delete().not('id', 'is', null),
       this.supabaseClient.from('shopping_list_checked_line').delete().not('line_key', 'is', null),
+      // Erreur ignorée : avant le script 015, la table n'existe pas.
+      this.supabaseClient
+        .from('shopping_extra_item')
+        .update({ is_on_list: false, quantity: '' })
+        .eq('is_on_list', true),
     ]);
     if (menuDeletion.error !== null) {
       throw menuDeletion.error;

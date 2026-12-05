@@ -1,0 +1,84 @@
+<div class="extra-item">
+  <button
+    class="button button--small extra-item__toggle"
+    type="button"
+    aria-controls="extra-item-form"
+    [attr.aria-expanded]="isOpen()"
+    (click)="toggleForm()"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      @if (isOpen()) {
+        <path d="M5 12h14" />
+      } @else {
+        <path d="M12 5v14M5 12h14" />
+      }
+    </svg>
+    Autre chose à acheter
+  </button>
+
+  @if (isOpen()) {
+    <form
+      id="extra-item-form"
+      class="extra-item__form card"
+      novalidate
+      (submit)="submitExtraItemForm($event)"
+    >
+      <p class="extra-item__hint">
+        Café, lait, liquide vaisselle… tout ce qui n'est pas dans une recette.
+      </p>
+      <div>
+        <label for="extra-item-name">Article</label>
+        <input
+          #nameInput
+          id="extra-item-name"
+          type="text"
+          list="extra-item-suggestions"
+          autocomplete="off"
+          enterkeyhint="done"
+          placeholder="Café"
+          [formField]="extraItemForm.name"
+        />
+        <datalist id="extra-item-suggestions">
+          @for (suggestion of extraItemSuggestions(); track suggestion.name) {
+            <option [value]="suggestion.name"></option>
+          }
+        </datalist>
+        @if (extraItemForm.name().touched()) {
+          @for (nameError of extraItemForm.name().errors(); track nameError.kind) {
+            <p class="field-error">{{ nameError.message }}</p>
+          }
+        }
+      </div>
+      <div class="extra-item__row">
+        <div>
+          <label for="extra-item-quantity">Quantité (facultatif)</label>
+          <input
+            id="extra-item-quantity"
+            type="text"
+            autocomplete="off"
+            placeholder="2 paquets"
+            [formField]="extraItemForm.freeQuantity"
+          />
+        </div>
+        <div>
+          <label for="extra-item-type">Rayon</label>
+          <select id="extra-item-type" [formField]="extraItemForm.typeId">
+            <option value="" [selected]="extraItemForm.typeId().value() === ''">Autres</option>
+            @for (ingredientType of sortedIngredientTypes(); track ingredientType.id) {
+              <option
+                [value]="ingredientType.id"
+                [selected]="extraItemForm.typeId().value() === ingredientType.id"
+              >
+                {{ formatIngredientTypeLabel(ingredientType) }}
+              </option>
+            }
+          </select>
+        </div>
+      </div>
+      <button class="button button--primary" type="submit">Ajouter à la liste</button>
+      @if (errorMessage() !== null) {
+        <p class="error-message" role="alert">{{ errorMessage() }}</p>
+      }
+    </form>
+  }
+</div>

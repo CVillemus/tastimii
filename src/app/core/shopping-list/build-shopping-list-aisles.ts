@@ -1,8 +1,10 @@
 import { compareByFrenchName } from '../ingredients/ingredient-types';
 import { Ingredient, IngredientCatalog, IngredientType } from '../ingredients/ingredient.model';
 import { scaleQuantity } from '../recipes/quantity';
+import { buildExtraItemLineKey } from './shopping-extra-items';
 import {
   AtHomeCheckItem,
+  ShoppingExtraItem,
   ShoppingListAisle,
   ShoppingListLine,
   ShoppingListMenuRecipe,
@@ -100,13 +102,16 @@ export function buildItemsToCheckAtHome(
  * 1. les ingrédients « souvent à la maison » n'y vont que s'ils ont été ajoutés,
  * 2. chaque quantité est ramenée au nombre de parts voulu,
  * 3. les mêmes ingrédients dans la même unité sont additionnés,
- * 4. les lignes sont rangées par rayon (le type de l'ingrédient),
+ * 4. les articles hors recettes sur la liste (café, liquide vaisselle…) s'y ajoutent, une ligne
+ *    chacun, dans leur rayon,
+ * 5. les lignes sont rangées par rayon (le type de l'ingrédient),
  *    les lignes cochées à la fin de leur rayon.
  */
 export function buildShoppingListAisles(
   menuRecipes: readonly ShoppingListMenuRecipe[],
   ingredientCatalog: IngredientCatalog,
   checkedLineKeys: ReadonlySet<string>,
+  extraItems: readonly ShoppingExtraItem[] = [],
 ): ShoppingListAisle[] {
   const ingredientTypesById: Map<string, IngredientType> = new Map(
     ingredientCatalog.types.map((ingredientType: IngredientType) => [
@@ -147,6 +152,8 @@ export function buildShoppingListAisles(
             ingredient !== undefined && ingredient.isUsuallyAtHome
               ? buildToBuyKey(ingredient.id)
               : null,
+          extraItemId: null,
+          freeQuantity: '',
           ingredientType:
             ingredient === undefined ? undefined : ingredientTypesById.get(ingredient.typeId),
         });
@@ -154,6 +161,25 @@ export function buildShoppingListAisles(
         existingLine.quantity = addQuantities(existingLine.quantity, scaledQuantity);
       }
     }
+  }
+
+  for (const extraItem of extraItems) {
+    if (!extraItem.isOnList) {
+      continue;
+    }
+    const lineKey: string = buildExtraItemLineKey(extraItem.id);
+    linesByKey.set(lineKey, {
+      lineKey,
+      ingredientName: extraItem.name,
+      quantity: null,
+      unit: '',
+      isChecked: checkedLineKeys.has(lineKey),
+      addedFromAtHomeKey: null,
+      extraItemId: extraItem.id,
+      freeQuantity: extraItem.freeQuantity.trim(),
+      ingredientType:
+        extraItem.typeId === null ? undefined : ingredientTypesById.get(extraItem.typeId),
+    });
   }
 
   const aislesById: Map<string, ShoppingListAisle> = new Map();

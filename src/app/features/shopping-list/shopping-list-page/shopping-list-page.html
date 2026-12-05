@@ -6,48 +6,61 @@
   @if (shoppingListResource.hasValue()) {
     @let shoppingList = shoppingListResource.value();
 
-    @if (shoppingList.menuRecipes.length > 0) {
+    @if (shoppingList.menuRecipes.length > 0 || hasExtraItemsOnList()) {
       <!-- Desktop : le menu dans une colonne à gauche, la liste par rayon à droite. -->
       <div class="page-columns loaded-content">
-        <section class="menu page-columns__sidebar" aria-labelledby="menu-title">
-          <h2 id="menu-title" class="section-title">Au menu</h2>
-          <ul class="menu-recipes">
-            @for (menuRecipe of shoppingList.menuRecipes; track menuRecipe.menuEntryId) {
-              <li class="menu-recipe card">
-                <a class="menu-recipe__title" [routerLink]="['/recettes', menuRecipe.recipeId]">
-                  {{ menuRecipe.recipeTitle }}
-                </a>
-                <div class="menu-recipe__controls">
-                  <button
-                    class="icon-button"
-                    type="button"
-                    [attr.aria-label]="'Une part de moins pour ' + menuRecipe.recipeTitle"
-                    (click)="decreaseMenuRecipeServings(menuRecipe)"
-                  >
-                    −
-                  </button>
-                  <span class="menu-recipe__servings figures"
-                    >{{ menuRecipe.wantedServings }} parts</span
-                  >
-                  <button
-                    class="icon-button"
-                    type="button"
-                    [attr.aria-label]="'Une part de plus pour ' + menuRecipe.recipeTitle"
-                    (click)="increaseMenuRecipeServings(menuRecipe)"
-                  >
-                    +
-                  </button>
-                  <button
-                    class="button button--quiet button--small menu-recipe__remove"
-                    type="button"
-                    (click)="removeRecipeFromShoppingList(menuRecipe)"
-                  >
-                    Retirer
-                  </button>
-                </div>
-              </li>
-            }
-          </ul>
+        <div class="menu page-columns__sidebar">
+          @if (shoppingList.menuRecipes.length > 0) {
+            <section aria-labelledby="menu-title">
+              <h2 id="menu-title" class="section-title">Au menu</h2>
+              <ul class="menu-recipes">
+                @for (menuRecipe of shoppingList.menuRecipes; track menuRecipe.menuEntryId) {
+                  <li class="menu-recipe card">
+                    <a class="menu-recipe__title" [routerLink]="['/recettes', menuRecipe.recipeId]">
+                      {{ menuRecipe.recipeTitle }}
+                    </a>
+                    <div class="menu-recipe__controls">
+                      <button
+                        class="icon-button"
+                        type="button"
+                        [attr.aria-label]="'Une part de moins pour ' + menuRecipe.recipeTitle"
+                        (click)="decreaseMenuRecipeServings(menuRecipe)"
+                      >
+                        −
+                      </button>
+                      <span class="menu-recipe__servings figures"
+                        >{{ menuRecipe.wantedServings }} parts</span
+                      >
+                      <button
+                        class="icon-button"
+                        type="button"
+                        [attr.aria-label]="'Une part de plus pour ' + menuRecipe.recipeTitle"
+                        (click)="increaseMenuRecipeServings(menuRecipe)"
+                      >
+                        +
+                      </button>
+                      <button
+                        class="button button--quiet button--small menu-recipe__remove"
+                        type="button"
+                        (click)="removeRecipeFromShoppingList(menuRecipe)"
+                      >
+                        Retirer
+                      </button>
+                    </div>
+                  </li>
+                }
+              </ul>
+            </section>
+          }
+
+          <app-shopping-extra-item-form
+            class="menu__extra-item"
+            [isInitiallyOpen]="hasAddedExtraItem()"
+            [extraItems]="shoppingList.extraItems"
+            [extraItemSuggestions]="shoppingList.extraItemSuggestions"
+            [ingredientTypes]="shoppingList.ingredientTypes"
+            (extraItemAdded)="reloadAfterExtraItemAdded()"
+          />
 
           <button
             class="button button--quiet button--danger clear-button"
@@ -56,7 +69,7 @@
           >
             Vider la liste
           </button>
-        </section>
+        </div>
 
         <section class="shopping-items" aria-labelledby="shopping-items-title">
           @if (shoppingList.itemsToCheckAtHome.length > 0) {
@@ -153,10 +166,29 @@
                         <span class="shopping-line__name">{{
                           shoppingListLine.ingredientName
                         }}</span>
-                        <span class="shopping-line__quantity figures">{{
-                          formatQuantityWithUnit(shoppingListLine.quantity, shoppingListLine.unit)
-                        }}</span>
+                        @if (shoppingListLine.extraItemId === null) {
+                          <span class="shopping-line__quantity figures">{{
+                            formatQuantityWithUnit(shoppingListLine.quantity, shoppingListLine.unit)
+                          }}</span>
+                        } @else if (shoppingListLine.freeQuantity.length > 0) {
+                          <span class="shopping-line__quantity figures">{{
+                            shoppingListLine.freeQuantity
+                          }}</span>
+                        }
                       </label>
+                      @if (shoppingListLine.extraItemId; as extraItemId) {
+                        <button
+                          class="icon-button icon-button--quiet shopping-line__return"
+                          type="button"
+                          title="Retirer de la liste"
+                          [attr.aria-label]="
+                            'Retirer ' + shoppingListLine.ingredientName + ' de la liste'
+                          "
+                          (click)="removeExtraItemFromShoppingList(extraItemId)"
+                        >
+                          ×
+                        </button>
+                      }
                       @if (shoppingListLine.addedFromAtHomeKey; as addedFromAtHomeKey) {
                         <button
                           class="icon-button icon-button--quiet shopping-line__return"
@@ -184,7 +216,7 @@
             <div>
               <p class="finish-shopping__title">Courses faites ?</p>
               <p class="muted finish-shopping__hint">
-                Les recettes du menu passent en cuisine et la liste est vidée.
+                Les recettes du menu passent en cuisine, les articles cochés quittent la liste.
               </p>
             </div>
             <button
@@ -212,9 +244,17 @@
         </span>
         <h2 class="empty-state__title">Le cabas est vide</h2>
         <p class="empty-state__hint">
-          Ouvrez une recette, choisissez le nombre de parts et ajoutez-la aux courses.
+          Ouvrez une recette, choisissez le nombre de parts et ajoutez-la aux courses. Le café ou le
+          liquide vaisselle, c'est « Autre chose à acheter ».
         </p>
         <a class="button button--primary" routerLink="/recettes">Choisir des recettes</a>
+        <app-shopping-extra-item-form
+          class="empty-state__extra-item"
+          [extraItems]="shoppingList.extraItems"
+          [extraItemSuggestions]="shoppingList.extraItemSuggestions"
+          [ingredientTypes]="shoppingList.ingredientTypes"
+          (extraItemAdded)="reloadAfterExtraItemAdded()"
+        />
       </div>
     }
   } @else if (shoppingListResource.error()) {
